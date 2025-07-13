@@ -1,0 +1,19 @@
+@model TodoListApp.SharedLib.DTOs.TodoTaskDto
+
+<h2>Edit Task</h2>
+<form asp-action="Edit">
+    <input type="hidden" asp-for="Id" />
+    <div>
+        <label asp-for="Description"></label>
+        <input asp-for="Description" />
+    </div>
+    <div>
+        <label asp-for="IsCompleted"></label>
+        <input asp-for="IsCompleted" type="checkbox" />
+    </div>
+    <div>
+        <label asp-for="TodoListId"></label>
+        <input asp-for="TodoListId" />
+    </div>
+    <button type="submit">Save</button>
+</form>

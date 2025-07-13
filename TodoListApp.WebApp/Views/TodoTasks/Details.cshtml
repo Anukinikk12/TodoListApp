@@ -1,0 +1,9 @@
+@model TodoListApp.SharedLib.DTOs.TodoTaskDto
+
+<h2>Task Details</h2>
+<div>
+    <p><strong>Description:</strong> @Model.Description</p>
+    <p><strong>Is Completed:</strong> @Model.IsCompleted</p>
+    <p><strong>Todo List ID:</strong> @Model.TodoListId</p>
+</div>
+<a asp-action="Index">Back to List</a>

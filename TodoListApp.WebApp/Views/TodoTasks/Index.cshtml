@@ -1,0 +1,41 @@
+@model IEnumerable<TodoListApp.SharedLib.DTOs.TodoTaskDto>
+
+<h2>Tasks for TodoList @ViewBag.TodoListId</h2>
+
+<p>
+    <a asp-action="Create" asp-route-todoListId="@ViewBag.TodoListId" class="btn btn-success">Create New Task</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Description</th>
+            <th>Is Completed</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var task in Model)
+        {
+            <tr>
+                <td>@task.Description</td>
+                <td>
+                    @if (task.IsCompleted)
+                    {
+                        <span class="badge bg-success">Completed</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Not Completed</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-sm btn-primary">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@task.Id" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-controller="TodoLists" asp-action="Index" class="btn btn-secondary mt-3">Back to Todo Lists</a>

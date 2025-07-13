@@ -1,0 +1,5 @@
+@TodoListApp.WebApi_HostAddress = http://localhost:5074
+
+GET http://localhost:5074/api/todolists
+Accept: application/json
+###
