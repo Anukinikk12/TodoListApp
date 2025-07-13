@@ -56,18 +56,5 @@ namespace TodoListApp.Services
             await _repository.DeleteAsync(id);
             return true;
         }
-
-        public async Task<List<TodoTaskDto>> GetByTodoListIdAsync(int todoListId)
-        {
-            var tasks = await _repository.GetAllByListIdAsync(todoListId);
-
-            return tasks.Select(task => new TodoTaskDto
-            {
-                Id = task.Id,
-                Description = task.Description,
-                IsCompleted = task.IsCompleted,
-                TodoListId = task.TodoListId
-            }).ToList();
-        }
     }
 }

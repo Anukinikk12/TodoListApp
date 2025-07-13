@@ -1,9 +1,26 @@
 @model TodoListApp.SharedLib.DTOs.TodoTaskDto
 
-<h2>Task Details</h2>
-<div>
-    <p><strong>Description:</strong> @Model.Description</p>
-    <p><strong>Is Completed:</strong> @Model.IsCompleted</p>
-    <p><strong>Todo List ID:</strong> @Model.TodoListId</p>
+@{
+    ViewData["Title"] = "Task Details";
+}
+
+<h2 class="mb-4">Task Details</h2>
+
+<div class="card shadow-sm p-4 mb-4">
+    <div class="mb-3">
+        <h5 class="text-muted">Description</h5>
+        <p class="fs-5">@Model.Description</p>
+    </div>
+    <div class="mb-3">
+        <h5 class="text-muted">Is Completed</h5>
+        <span class="badge @(Model.IsCompleted ? "bg-success" : "bg-secondary")">
+            @(Model.IsCompleted ? "Yes" : "No")
+        </span>
+    </div>
+    <div>
+        <h5 class="text-muted">Todo List ID</h5>
+        <p class="fs-5">@Model.TodoListId</p>
+    </div>
 </div>
-<a asp-action="Index">Back to List</a>
+
+<a asp-action="Index" class="btn btn-outline-primary">Back to Task List</a>

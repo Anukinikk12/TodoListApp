@@ -48,4 +48,14 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
         var response = await _httpClient.DeleteAsync($"api/todotasks/{id}");
         return response.IsSuccessStatusCode;
     }
+    public async Task<List<TodoTaskDto>> GetByTodoListIdAsync(int todoListId)
+    {
+        var response = await _httpClient.GetAsync($"api/todotasks/bylist/{todoListId}");
+        if (!response.IsSuccessStatusCode)
+            return new List<TodoTaskDto>();
+
+        var result = await response.Content.ReadFromJsonAsync<List<TodoTaskDto>>();
+        return result ?? new List<TodoTaskDto>();
+    }
+
 }

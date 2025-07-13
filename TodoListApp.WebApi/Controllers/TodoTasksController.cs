@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.Domain.Entities;
 using TodoListApp.Services.Interfaces;
@@ -26,7 +27,10 @@ public class TodoTasksController : ControllerBase
             Id = todoTask.Id,
             Description = todoTask.Description,
             IsCompleted = todoTask.IsCompleted,
-            TodoListId = todoTask.TodoListId
+            TodoListId = todoTask.TodoListId,
+            StartDate = todoTask.StartDate,
+            EndDate = todoTask.EndDate,
+            IsOverdue = !todoTask.IsCompleted && todoTask.EndDate.HasValue && todoTask.EndDate.Value < DateTime.Now
         });
 
         return taskDtos;
@@ -44,11 +48,33 @@ public class TodoTasksController : ControllerBase
             Id = todoTask.Id,
             Description = todoTask.Description,
             IsCompleted = todoTask.IsCompleted,
-            TodoListId = todoTask.TodoListId
+            TodoListId = todoTask.TodoListId,
+            StartDate = todoTask.StartDate,
+            EndDate = todoTask.EndDate,
+            IsOverdue = !todoTask.IsCompleted && todoTask.EndDate.HasValue && todoTask.EndDate.Value < DateTime.Now
         };
-
         return Ok(taskDto);
     }
+
+    [HttpGet("bylist/{todoListId}")]
+    public async Task<ActionResult<IEnumerable<TodoTaskDto>>> GetByTodoListId(int todoListId)
+    {
+        var tasks = await _todoTaskService.GetAllByListIdAsync(todoListId);
+
+        var taskDtos = tasks.Select(task => new TodoTaskDto
+        {
+            Id = task.Id,
+            Description = task.Description,
+            IsCompleted = task.IsCompleted,
+            TodoListId = task.TodoListId,
+            StartDate = task.StartDate,
+            EndDate = task.EndDate,
+            IsOverdue = !task.IsCompleted && task.EndDate.HasValue && task.EndDate.Value < DateTime.Now
+        });
+
+        return Ok(taskDtos);
+    }
+
 
     [HttpPost]
     public async Task<ActionResult<TodoTask>> Post(TodoTaskDto taskDto)
@@ -60,7 +86,9 @@ public class TodoTasksController : ControllerBase
         {
             Description = taskDto.Description,
             IsCompleted = taskDto.IsCompleted,
-            TodoListId = taskDto.TodoListId
+            TodoListId = taskDto.TodoListId,
+            StartDate = taskDto.StartDate,
+            EndDate = taskDto.EndDate
         };
 
         var created = await _todoTaskService.CreateAsync(todoTask);
@@ -78,7 +106,9 @@ public class TodoTasksController : ControllerBase
             Id = id,
             Description = taskDto.Description,
             IsCompleted = taskDto.IsCompleted,
-            TodoListId = taskDto.TodoListId
+            TodoListId = taskDto.TodoListId,
+            StartDate = taskDto.StartDate,
+            EndDate = taskDto.EndDate
         };
 
         var updated = await _todoTaskService.UpdateAsync(todoTask);

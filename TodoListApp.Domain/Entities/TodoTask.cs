@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 
 namespace TodoListApp.Domain.Entities;
@@ -11,4 +10,8 @@ public class TodoTask
 
     [JsonIgnore]
     public TodoList? TodoList { get; set; } = null!;
+    public DateTime? StartDate { get; set; }
+    public DateTime? EndDate { get; set; }
+    public bool IsOverdue => !IsCompleted && EndDate.HasValue && EndDate.Value < DateTime.Now;
+
 }

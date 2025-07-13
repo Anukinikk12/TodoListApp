@@ -13,10 +13,17 @@ public class TodoTasksController : Controller
         _taskService = taskService;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int? todoListId)
     {
-        var tasks = await _taskService.GetAllAsync();
-        return View(tasks);
+        if (todoListId.HasValue)
+        {
+            var tasks = await _taskService.GetByTodoListIdAsync(todoListId.Value);
+            ViewBag.TodoListId = todoListId.Value;
+            return View(tasks);
+        }
+
+        var allTasks = await _taskService.GetAllAsync();
+        return View(allTasks);
     }
 
     public async Task<IActionResult> Details(int id)
@@ -28,12 +35,14 @@ public class TodoTasksController : Controller
         return View(task);
     }
 
-    public IActionResult Create()
+    public IActionResult Create(int todoListId)
     {
-        return View();
+        var model = new TodoTaskDto { TodoListId = todoListId };
+        return View(model);
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(TodoTaskDto taskDto)
     {
         if (!ModelState.IsValid)
@@ -41,7 +50,7 @@ public class TodoTasksController : Controller
 
         var success = await _taskService.AddAsync(taskDto);
         if (success)
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { todoListId = taskDto.TodoListId });
 
         ModelState.AddModelError("", "Failed to create task.");
         return View(taskDto);
@@ -57,6 +66,7 @@ public class TodoTasksController : Controller
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, TodoTaskDto taskDto)
     {
         if (!ModelState.IsValid)
@@ -79,7 +89,8 @@ public class TodoTasksController : Controller
         return View(task);
     }
 
-    [HttpPost, ActionName("Delete")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var success = await _taskService.DeleteAsync(id);
