@@ -7,7 +7,7 @@ public class TodoTask
     public string Description { get; set; } = null!;
     public bool IsCompleted { get; set; }
     public int TodoListId { get; set; }
-
+    public string? AssignedUserId { get; set; }
     [JsonIgnore]
     public TodoList? TodoList { get; set; } = null!;
     public DateTime? StartDate { get; set; }

@@ -8,5 +8,4 @@ public class TodoListDto
     public string? Description { get; set; }
     public bool IsCompleted { get; set; }
 
-    //public List<TodoTask> Tasks { get; set; }
 }

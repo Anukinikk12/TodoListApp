@@ -1,0 +1,108 @@
+@model IEnumerable<TodoListApp.SharedLib.DTOs.TodoTaskDto>
+
+@{
+    string currentFilter = Context.Request.Query["filterStatus"];
+    string currentSort = Context.Request.Query["sortOrder"];
+    string GetSortDirection(string column)
+    {
+        if (currentSort == column) return column + "_desc";
+        return column;
+    }
+
+    string GetSortIcon(string column)
+    {
+        return currentSort == column ? "↑"
+             : currentSort == column + "_desc" ? "↓"
+             : "";
+    }
+}
+
+<h2>My Assigned Tasks</h2>
+
+<form method="get" class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <input name="search" class="form-control" placeholder="Search by description..." />
+        </div>
+        <div class="col-md-3">
+            <select name="status" class="form-control">
+                <option value="">All</option>
+                <option value="completed">Completed</option>
+                <option value="notcompleted">Not Completed</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary">Filter</button>
+        </div>
+    </div>
+</form>
+
+<table class="table table-striped table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>
+                <a asp-action="MyTasks"
+                   asp-route-sortOrder="@GetSortDirection("description")"
+                   asp-route-filterStatus="@currentFilter"
+                   class="text-decoration-none text-dark">
+                    Description @GetSortIcon("description")
+                </a>
+            </th>
+            <th>
+                <a asp-action="MyTasks"
+                   asp-route-sortOrder="@GetSortDirection("status")"
+                   asp-route-filterStatus="@currentFilter"
+                   class="text-decoration-none text-dark">
+                    Completed @GetSortIcon("status")
+                </a>
+            </th>
+            <th>
+                <a asp-action="MyTasks"
+                   asp-route-sortOrder="@GetSortDirection("startDate")"
+                   asp-route-filterStatus="@currentFilter"
+                   class="text-decoration-none text-dark">
+                    Start Date @GetSortIcon("startDate")
+                </a>
+            </th>
+            <th>
+                <a asp-action="MyTasks"
+                   asp-route-sortOrder="@GetSortDirection("endDate")"
+                   asp-route-filterStatus="@currentFilter"
+                   class="text-decoration-none text-dark">
+                    End Date @GetSortIcon("endDate")
+                </a>
+            </th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var task in Model)
+        {
+            var rowClass = task.IsOverdue ? "table-danger" : "";
+            <tr class="@rowClass">
+                <td>@task.Description</td>
+                <td>
+                    @if (task.IsCompleted)
+                    {
+                        <span class="badge bg-success">Completed</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Not Completed</span>
+                    }
+                    <form asp-action="ChangeStatus" method="post" style="display:inline;">
+                        <input type="hidden" name="id" value="@task.Id" />
+                        <input type="checkbox" onchange="this.form.submit()" @(task.IsCompleted ? "checked" : "") />
+                    </form>
+                </td>
+                <td>@task.StartDate?.ToString("yyyy-MM-dd")</td>
+                <td>@task.EndDate?.ToString("yyyy-MM-dd")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-primary btn-sm">Edit</a>
+                    <a asp-action="Details" asp-route-id="@task.Id" class="btn btn-info btn-sm">Details</a>
+                    <a asp-action="Delete" asp-route-id="@task.Id" class="btn btn-danger btn-sm">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

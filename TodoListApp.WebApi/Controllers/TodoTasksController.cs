@@ -1,130 +1,166 @@
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.Domain.Entities;
 using TodoListApp.Services.Interfaces;
 using TodoListApp.SharedLib.DTOs;
 
-namespace TodoListApp.WebApi.Controllers;
-
-[ApiController]
-[Route("api/[controller]")]
-public class TodoTasksController : ControllerBase
+namespace TodoListApp.WebApi.Controllers
 {
-    private readonly ITodoTaskService _todoTaskService;
-
-    public TodoTasksController(ITodoTaskService todoTaskService)
+    [ApiController]
+    [Route("api/[controller]")]
+    public class TodoTasksController : ControllerBase
     {
-        _todoTaskService = todoTaskService;
-    }
+        private readonly ITodoTaskService _todoTaskService;
 
-    [HttpGet]
-    public async Task<IEnumerable<TodoTaskDto>> Get()
-    {
-        var tasks = await _todoTaskService.GetAllAsync();
-
-        var taskDtos = tasks.Select(todoTask => new TodoTaskDto
+        public TodoTasksController(ITodoTaskService todoTaskService)
         {
-            Id = todoTask.Id,
-            Description = todoTask.Description,
-            IsCompleted = todoTask.IsCompleted,
-            TodoListId = todoTask.TodoListId,
-            StartDate = todoTask.StartDate,
-            EndDate = todoTask.EndDate,
-            IsOverdue = !todoTask.IsCompleted && todoTask.EndDate.HasValue && todoTask.EndDate.Value < DateTime.Now
-        });
+            _todoTaskService = todoTaskService;
+        }
 
-        return taskDtos;
-    }
-
-    [HttpGet("{id}")]
-    public async Task<ActionResult<TodoTask>> Get(int id)
-    {
-        var todoTask = await _todoTaskService.GetByIdAsync(id);
-        if (todoTask == null)
-            return NotFound();
-
-        var taskDto = new TodoTaskDto
+        [HttpGet]
+        public async Task<IEnumerable<TodoTaskDto>> Get()
         {
-            Id = todoTask.Id,
-            Description = todoTask.Description,
-            IsCompleted = todoTask.IsCompleted,
-            TodoListId = todoTask.TodoListId,
-            StartDate = todoTask.StartDate,
-            EndDate = todoTask.EndDate,
-            IsOverdue = !todoTask.IsCompleted && todoTask.EndDate.HasValue && todoTask.EndDate.Value < DateTime.Now
-        };
-        return Ok(taskDto);
-    }
+            var tasks = await _todoTaskService.GetAllAsync();
 
-    [HttpGet("bylist/{todoListId}")]
-    public async Task<ActionResult<IEnumerable<TodoTaskDto>>> GetByTodoListId(int todoListId)
-    {
-        var tasks = await _todoTaskService.GetAllByListIdAsync(todoListId);
+            var taskDtos = tasks.Select(task => new TodoTaskDto
+            {
+                Id = task.Id,
+                Description = task.Description,
+                IsCompleted = task.IsCompleted,
+                TodoListId = task.TodoListId,
+                AssignedUserId = task.AssignedUserId,
+                StartDate = task.StartDate,
+                EndDate = task.EndDate,
+                IsOverdue = !task.IsCompleted && task.EndDate.HasValue && task.EndDate.Value < DateTime.Now
+            });
 
-        var taskDtos = tasks.Select(task => new TodoTaskDto
+            return taskDtos;
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<TodoTaskDto>> Get(int id)
         {
-            Id = task.Id,
-            Description = task.Description,
-            IsCompleted = task.IsCompleted,
-            TodoListId = task.TodoListId,
-            StartDate = task.StartDate,
-            EndDate = task.EndDate,
-            IsOverdue = !task.IsCompleted && task.EndDate.HasValue && task.EndDate.Value < DateTime.Now
-        });
+            var task = await _todoTaskService.GetByIdAsync(id);
+            if (task == null)
+                return NotFound();
 
-        return Ok(taskDtos);
-    }
+            var taskDto = new TodoTaskDto
+            {
+                Id = task.Id,
+                Description = task.Description,
+                IsCompleted = task.IsCompleted,
+                TodoListId = task.TodoListId,
+                AssignedUserId = task.AssignedUserId,
+                StartDate = task.StartDate,
+                EndDate = task.EndDate,
+                IsOverdue = !task.IsCompleted && task.EndDate.HasValue && task.EndDate.Value < DateTime.Now
+            };
+            return Ok(taskDto);
+        }
 
-
-    [HttpPost]
-    public async Task<ActionResult<TodoTask>> Post(TodoTaskDto taskDto)
-    {
-        if (!ModelState.IsValid)
-            return BadRequest(ModelState);
-
-        var todoTask = new TodoTask
+        [HttpGet("assigned/{userId}")]
+        public async Task<IEnumerable<TodoTaskDto>> GetTasksByUserId(string userId)
         {
-            Description = taskDto.Description,
-            IsCompleted = taskDto.IsCompleted,
-            TodoListId = taskDto.TodoListId,
-            StartDate = taskDto.StartDate,
-            EndDate = taskDto.EndDate
-        };
+            var tasks = await _todoTaskService.GetTasksByUserIdAsync(userId);
 
-        var created = await _todoTaskService.CreateAsync(todoTask);
-        return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
-    }
+            return tasks.Select(task => new TodoTaskDto
+            {
+                Id = task.Id,
+                Description = task.Description,
+                IsCompleted = task.IsCompleted,
+                TodoListId = task.TodoListId,
+                AssignedUserId = task.AssignedUserId,
+                StartDate = task.StartDate,
+                EndDate = task.EndDate,
+                IsOverdue = !task.IsCompleted && task.EndDate.HasValue && task.EndDate.Value < DateTime.Now
+            });
+        }
 
-    [HttpPut("{id}")]
-    public async Task<IActionResult> Put(int id, TodoTaskDto taskDto)
-    {
-        if (!ModelState.IsValid)
-            return BadRequest(ModelState);
-
-        var todoTask = new TodoTask
+        [HttpGet("bylist/{todoListId}")]
+        public async Task<ActionResult<IEnumerable<TodoTaskDto>>> GetByTodoListId(int todoListId)
         {
-            Id = id,
-            Description = taskDto.Description,
-            IsCompleted = taskDto.IsCompleted,
-            TodoListId = taskDto.TodoListId,
-            StartDate = taskDto.StartDate,
-            EndDate = taskDto.EndDate
-        };
+            var tasks = await _todoTaskService.GetAllByListIdAsync(todoListId);
 
-        var updated = await _todoTaskService.UpdateAsync(todoTask);
-        if (!updated)
-            return NotFound();
+            var taskDtos = tasks.Select(task => new TodoTaskDto
+            {
+                Id = task.Id,
+                Description = task.Description,
+                IsCompleted = task.IsCompleted,
+                TodoListId = task.TodoListId,
+                AssignedUserId = task.AssignedUserId,
+                StartDate = task.StartDate,
+                EndDate = task.EndDate,
+                IsOverdue = !task.IsCompleted && task.EndDate.HasValue && task.EndDate.Value < DateTime.Now
+            });
 
-        return NoContent();
-    }
+            return Ok(taskDtos);
+        }
 
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(int id)
-    {
-        var deleted = await _todoTaskService.DeleteAsync(id);
-        if (!deleted)
-            return NotFound();
 
-        return NoContent();
+        [HttpPost]
+        public async Task<ActionResult<TodoTaskDto>> Post(TodoTaskDto taskDto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var todoTask = new TodoTask
+            {
+                Description = taskDto.Description,
+                IsCompleted = taskDto.IsCompleted,
+                TodoListId = taskDto.TodoListId,
+                AssignedUserId = taskDto.AssignedUserId,
+                StartDate = taskDto.StartDate,
+                EndDate = taskDto.EndDate
+            };
+
+            var created = await _todoTaskService.CreateAsync(todoTask);
+
+            var createdDto = new TodoTaskDto
+            {
+                Id = created.Id,
+                Description = created.Description,
+                IsCompleted = created.IsCompleted,
+                TodoListId = created.TodoListId,
+                AssignedUserId = created.AssignedUserId,
+                StartDate = created.StartDate,
+                EndDate = created.EndDate,
+                IsOverdue = !created.IsCompleted && created.EndDate.HasValue && created.EndDate.Value < DateTime.Now
+            };
+
+            return CreatedAtAction(nameof(Get), new { id = created.Id }, createdDto);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Put(int id, TodoTaskDto taskDto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var todoTask = new TodoTask
+            {
+                Id = id,
+                Description = taskDto.Description,
+                IsCompleted = taskDto.IsCompleted,
+                TodoListId = taskDto.TodoListId,
+                AssignedUserId = taskDto.AssignedUserId,
+                StartDate = taskDto.StartDate,
+                EndDate = taskDto.EndDate
+            };
+
+            var updated = await _todoTaskService.UpdateAsync(todoTask);
+            if (!updated)
+                return NotFound();
+
+            return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var deleted = await _todoTaskService.DeleteAsync(id);
+            if (!deleted)
+                return NotFound();
+
+            return NoContent();
+        }
     }
 }

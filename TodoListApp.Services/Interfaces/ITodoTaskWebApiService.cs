@@ -10,4 +10,5 @@ public interface ITodoTaskWebApiService
     Task<bool> AddAsync(TodoTaskDto model);
     Task<bool> UpdateAsync(int id, TodoTaskDto model);
     Task<bool> DeleteAsync(int id);
+    Task<List<TodoTaskDto>> GetTasksByUserIdAsync(string userId);
 }

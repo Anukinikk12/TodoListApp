@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.Services.Interfaces;
 using TodoListApp.SharedLib.DTOs;
@@ -13,8 +14,15 @@ public class TodoTasksController : Controller
         _taskService = taskService;
     }
 
-    public async Task<IActionResult> Index(int? todoListId)
+    public async Task<IActionResult> Index(int? todoListId, string? assignedUserId)
     {
+        if (!string.IsNullOrEmpty(assignedUserId))
+        {
+            var assignedTasks = await _taskService.GetTasksByUserIdAsync(assignedUserId);
+            ViewBag.FilteredByUser = assignedUserId;
+            return View(assignedTasks);
+        }
+
         if (todoListId.HasValue)
         {
             var tasks = await _taskService.GetByTodoListIdAsync(todoListId.Value);
@@ -96,4 +104,52 @@ public class TodoTasksController : Controller
         var success = await _taskService.DeleteAsync(id);
         return RedirectToAction(nameof(Index));
     }
+
+    public async Task<IActionResult> MyTasks(string? status, string? search, string? sortOrder)
+    {
+        var userId = "Anuki";
+
+        var tasks = await _taskService.GetTasksByUserIdAsync(userId);
+
+        if (!string.IsNullOrEmpty(status))
+        {
+            if (status == "completed")
+                tasks = tasks.Where(t => t.IsCompleted).ToList();
+            else if (status == "notcompleted")
+                tasks = tasks.Where(t => !t.IsCompleted).ToList();
+        }
+
+        if (!string.IsNullOrEmpty(search))
+        {
+            tasks = tasks.Where(t => t.Description.Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
+        tasks = sortOrder switch
+        {
+            "description_desc" => tasks.OrderByDescending(t => t.Description).ToList(),
+            "startDate" => tasks.OrderBy(t => t.StartDate).ToList(),
+            "startDate_desc" => tasks.OrderByDescending(t => t.StartDate).ToList(),
+            "endDate" => tasks.OrderBy(t => t.EndDate).ToList(),
+            "endDate_desc" => tasks.OrderByDescending(t => t.EndDate).ToList(),
+            "status" => tasks.OrderBy(t => t.IsCompleted).ToList(),
+            "status_desc" => tasks.OrderByDescending(t => t.IsCompleted).ToList(),
+            _ => tasks.OrderBy(t => t.Description).ToList(),
+        };
+
+        return View(tasks);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ChangeStatus(int id)
+    {
+        var task = await _taskService.GetByIdAsync(id);
+        if (task == null)
+            return NotFound();
+
+        task.IsCompleted = !task.IsCompleted;
+        await _taskService.UpdateAsync(id,task);
+
+        return RedirectToAction(nameof(MyTasks)); // or wherever you show the list
+    }
+
 }

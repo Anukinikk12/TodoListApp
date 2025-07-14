@@ -5,6 +5,7 @@ public class TodoTaskDto
     public string Description { get; set; } = null!;
     public bool IsCompleted { get; set; }
     public int TodoListId { get; set; }
+    public string? AssignedUserId { get; set; }
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
     public bool IsOverdue {  get; set; }

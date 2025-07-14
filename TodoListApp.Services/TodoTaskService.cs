@@ -56,5 +56,8 @@ namespace TodoListApp.Services
             await _repository.DeleteAsync(id);
             return true;
         }
+
+        public async Task<IEnumerable<TodoTask>> GetTasksByUserIdAsync(string userId) =>
+        await _repository.GetTasksByUserIdAsync(userId);
     }
 }
