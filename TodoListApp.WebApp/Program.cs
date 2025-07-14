@@ -15,6 +15,10 @@ builder.Services.AddHttpClient<ITodoTaskWebApiService, TodoTaskWebApiService>(cl
     client.BaseAddress = new Uri("http://localhost:5074");
 });
 
+builder.Services.AddHttpClient<ICommentWebApiService, CommentWebApiService>(client =>
+{
+    client.BaseAddress = new Uri("http://localhost:5074");
+});
 
 var app = builder.Build();
 

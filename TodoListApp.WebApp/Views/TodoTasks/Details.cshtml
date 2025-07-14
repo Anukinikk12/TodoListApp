@@ -22,5 +22,30 @@
         <p class="fs-5">@Model.TodoListId</p>
     </div>
 </div>
+@if (Model.Comments != null && Model.Comments.Any())
+{
+    <div class="mt-4">
+        <h5 class="text-muted">Comments</h5>
+        <ul class="list-group">
+            @foreach (var comment in Model.Comments)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    @comment.Content
+                    <div>
+                        <a asp-controller="Comments" asp-action="Edit" asp-route-id="@comment.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a asp-controller="Comments" asp-action="Delete" asp-route-id="@comment.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </div>
+                </li>
+            }
+        </ul>
+    </div>
+}
+else
+{
+    <p class="text-muted mt-3">No comments yet.</p>
+}
+
+<a asp-controller="Comments" asp-action="Create" asp-route-taskId="@Model.Id" class="btn btn-outline-primary mt-3">Add Comment</a>
+
 
 <a asp-action="Index" class="btn btn-outline-primary">Back to Task List</a>

@@ -31,6 +31,7 @@ public class TodoTaskRepository : ITodoTaskRepository
     {
         return await _context.TodoTasks
             .Include(t => t.TodoList)
+            .Include(t => t.Comments)
             .FirstOrDefaultAsync(t => t.Id == id);
     }
     public async Task AddAsync(TodoTask task)

@@ -9,4 +9,5 @@ public class TodoTaskDto
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
     public bool IsOverdue {  get; set; }
+    public List<CommentDto> Comments { get; set; } = new List<CommentDto>();
 }

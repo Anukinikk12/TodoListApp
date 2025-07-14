@@ -22,22 +22,7 @@ namespace TodoListApp.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("TagTodoTask", b =>
-                {
-                    b.Property<int>("TagsId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("TasksId")
-                        .HasColumnType("int");
-
-                    b.HasKey("TagsId", "TasksId");
-
-                    b.HasIndex("TasksId");
-
-                    b.ToTable("TagTodoTask");
-                });
-
-            modelBuilder.Entity("TodoListApp.Domain.Entities.Tag", b =>
+            modelBuilder.Entity("Comment", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -45,13 +30,21 @@ namespace TodoListApp.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TodoTaskId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
-                    b.ToTable("Tags");
+                    b.HasIndex("TodoTaskId");
+
+                    b.ToTable("Comments");
                 });
 
             modelBuilder.Entity("TodoListApp.Domain.Entities.TodoList", b =>
@@ -111,19 +104,15 @@ namespace TodoListApp.Data.Migrations
                     b.ToTable("TodoTasks");
                 });
 
-            modelBuilder.Entity("TagTodoTask", b =>
+            modelBuilder.Entity("Comment", b =>
                 {
-                    b.HasOne("TodoListApp.Domain.Entities.Tag", null)
-                        .WithMany()
-                        .HasForeignKey("TagsId")
+                    b.HasOne("TodoListApp.Domain.Entities.TodoTask", "TodoTask")
+                        .WithMany("Comments")
+                        .HasForeignKey("TodoTaskId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("TodoListApp.Domain.Entities.TodoTask", null)
-                        .WithMany()
-                        .HasForeignKey("TasksId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("TodoTask");
                 });
 
             modelBuilder.Entity("TodoListApp.Domain.Entities.TodoTask", b =>
@@ -140,6 +129,11 @@ namespace TodoListApp.Data.Migrations
             modelBuilder.Entity("TodoListApp.Domain.Entities.TodoList", b =>
                 {
                     b.Navigation("Tasks");
+                });
+
+            modelBuilder.Entity("TodoListApp.Domain.Entities.TodoTask", b =>
+                {
+                    b.Navigation("Comments");
                 });
 #pragma warning restore 612, 618
         }

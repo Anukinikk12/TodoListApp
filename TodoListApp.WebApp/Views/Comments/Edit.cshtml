@@ -1,0 +1,18 @@
+@model TodoListApp.SharedLib.DTOs.CommentDto
+
+<h2>Edit Comment</h2>
+
+<form asp-action="Edit">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="TodoTaskId" />
+    <div class="mb-3">
+        <label asp-for="Content" class="form-label"></label>
+        <textarea asp-for="Content" class="form-control"></textarea>
+        <span asp-validation-for="Content" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-action="Details"
+       asp-controller="TodoTasks"
+       asp-route-id="@Model.TodoTaskId"
+       class="btn btn-secondary ms-2">Back</a>
+</form>

@@ -13,5 +13,6 @@ public class TodoTask
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
     public bool IsOverdue => !IsCompleted && EndDate.HasValue && EndDate.Value < DateTime.Now;
+    public List<Comment> Comments { get; set; } = new();
 
-}
+} 
