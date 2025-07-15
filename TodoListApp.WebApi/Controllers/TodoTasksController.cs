@@ -52,7 +52,6 @@ namespace TodoListApp.WebApi.Controllers
                 AssignedUserId = task.AssignedUserId,
                 StartDate = task.StartDate,
                 EndDate = task.EndDate,
-                IsOverdue = !task.IsCompleted && task.EndDate.HasValue && task.EndDate.Value < DateTime.Now,
                 Comments = task.Comments.Select(c => new CommentDto
                 {
                     Id = c.Id,

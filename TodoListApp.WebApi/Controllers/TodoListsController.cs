@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.Domain.Entities;
+using TodoListApp.Services;
 using TodoListApp.Services.Interfaces;
+using TodoListApp.SharedLib.DTOs;
 
 namespace TodoListApp.WebApi.Controllers;
 
@@ -31,17 +33,45 @@ public class TodoListsController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<TodoList>> Post(TodoList todoList)
+    public async Task<ActionResult<TodoListDto>> Post([FromBody] TodoListDto todoListDto)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var todoList = new TodoList
+        {
+            Title = todoListDto.Title,
+            Description = todoListDto.Description,
+            IsCompleted = todoListDto.IsCompleted
+        };
+
         var created = await _todoListService.CreateAsync(todoList);
-        return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+
+        var createdDto = new TodoListDto
+        {
+            Id = created.Id,
+            Title = created.Title,
+            Description = created.Description,
+            IsCompleted = created.IsCompleted
+        };
+
+        return CreatedAtAction(nameof(Get), new { id = created.Id }, createdDto);
     }
 
+
     [HttpPut("{id}")]
-    public async Task<IActionResult> Put(int id, TodoList todoList)
+    public async Task<IActionResult> Put(int id, TodoListDto todoListDto)
     {
-        if (id != todoList.Id)
+        if (id != todoListDto.Id)
             return BadRequest();
+
+        var todoList = new TodoList
+        {
+            Id = todoListDto.Id,
+            Title = todoListDto.Title,
+            Description = todoListDto.Description,
+            IsCompleted = todoListDto.IsCompleted
+        };
 
         var updated = await _todoListService.UpdateAsync(todoList);
         if (!updated)
