@@ -1,20 +1,28 @@
 @model TodoListApp.SharedLib.DTOs.UserDto
 
-<form asp-action="Register" method="post">
-    <div>
-        <label asp-for="Username"></label>
-        <input asp-for="Username" />
-        <span asp-validation-for="Username"></span>
+<form asp-action="Register" method="post" class="w-50 mx-auto mt-4">
+    <h2 class="mb-4 text-center">Register</h2>
+
+    <div class="mb-3">
+        <label asp-for="Username" class="form-label"></label>
+        <input asp-for="Username" class="form-control" />
+        <span asp-validation-for="Username" class="text-danger"></span>
     </div>
-    <div>
-        <label asp-for="Password"></label>
-        <input asp-for="Password" type="password" />
-        <span asp-validation-for="Password"></span>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" type="password" class="form-control" />
+        <span asp-validation-for="Password" class="text-danger"></span>
     </div>
-    <div>
-        <label asp-for="Email"></label>
-        <input asp-for="Email" />
-        <span asp-validation-for="Email"></span>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
     </div>
-    <button type="submit">Register</button>
+
+    <div class="d-flex justify-content-between">
+        <button type="submit" class="btn btn-primary">Register</button>
+        <a asp-controller="Users" asp-action="Login" class="btn btn-secondary">Cancel</a>
+    </div>
 </form>

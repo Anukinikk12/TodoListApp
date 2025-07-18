@@ -53,7 +53,6 @@ public class UsersController : Controller
         return RedirectToAction("Index", "TodoLists");
     }
 
-
     public IActionResult Logout()
     {
         HttpContext.Session.Clear();

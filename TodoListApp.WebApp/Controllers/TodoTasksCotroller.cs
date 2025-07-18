@@ -107,7 +107,7 @@ public class TodoTasksController : Controller
 
     public async Task<IActionResult> MyTasks(string? status, string? search, string? sortOrder)
     {
-        var userId = 1;
+        var userId = 2;
 
         var tasks = await _taskService.GetTasksByUserIdAsync(userId);
 
