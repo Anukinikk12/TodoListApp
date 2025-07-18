@@ -6,8 +6,4 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\TodoListApp.Domain\TodoListApp.Domain.csproj" />
-  </ItemGroup>
-
 </Project>

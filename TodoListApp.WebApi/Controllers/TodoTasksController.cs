@@ -64,7 +64,7 @@ namespace TodoListApp.WebApi.Controllers
         }
 
         [HttpGet("assigned/{userId}")]
-        public async Task<IEnumerable<TodoTaskDto>> GetTasksByUserId(string userId)
+        public async Task<IEnumerable<TodoTaskDto>> GetTasksByUserId(int userId)
         {
             var tasks = await _todoTaskService.GetTasksByUserIdAsync(userId);
 

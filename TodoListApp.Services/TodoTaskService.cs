@@ -57,7 +57,7 @@ namespace TodoListApp.Services
             return true;
         }
 
-        public async Task<IEnumerable<TodoTask>> GetTasksByUserIdAsync(string userId) =>
+        public async Task<IEnumerable<TodoTask>> GetTasksByUserIdAsync(int userId) =>
         await _repository.GetTasksByUserIdAsync(userId);
     }
 }

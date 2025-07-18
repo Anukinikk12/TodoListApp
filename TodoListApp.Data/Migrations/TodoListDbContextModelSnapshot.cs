@@ -78,8 +78,8 @@ namespace TodoListApp.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("AssignedUserId")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("AssignedUserId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -99,9 +99,37 @@ namespace TodoListApp.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AssignedUserId");
+
                     b.HasIndex("TodoListId");
 
                     b.ToTable("TodoTasks");
+                });
+
+            modelBuilder.Entity("TodoListApp.Domain.Entities.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("Comment", b =>
@@ -117,11 +145,18 @@ namespace TodoListApp.Data.Migrations
 
             modelBuilder.Entity("TodoListApp.Domain.Entities.TodoTask", b =>
                 {
+                    b.HasOne("TodoListApp.Domain.Entities.User", "AssignedUser")
+                        .WithMany("Tasks")
+                        .HasForeignKey("AssignedUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("TodoListApp.Domain.Entities.TodoList", "TodoList")
                         .WithMany("Tasks")
                         .HasForeignKey("TodoListId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("AssignedUser");
 
                     b.Navigation("TodoList");
                 });
@@ -134,6 +169,11 @@ namespace TodoListApp.Data.Migrations
             modelBuilder.Entity("TodoListApp.Domain.Entities.TodoTask", b =>
                 {
                     b.Navigation("Comments");
+                });
+
+            modelBuilder.Entity("TodoListApp.Domain.Entities.User", b =>
+                {
+                    b.Navigation("Tasks");
                 });
 #pragma warning restore 612, 618
         }

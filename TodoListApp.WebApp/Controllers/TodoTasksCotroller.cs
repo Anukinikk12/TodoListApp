@@ -14,12 +14,12 @@ public class TodoTasksController : Controller
         _taskService = taskService;
     }
 
-    public async Task<IActionResult> Index(int? todoListId, string? assignedUserId)
+    public async Task<IActionResult> Index(int? todoListId, int? assignedUserId)
     {
-        if (!string.IsNullOrEmpty(assignedUserId))
+        if (assignedUserId.HasValue)
         {
-            var assignedTasks = await _taskService.GetTasksByUserIdAsync(assignedUserId);
-            ViewBag.FilteredByUser = assignedUserId;
+            var assignedTasks = await _taskService.GetTasksByUserIdAsync(assignedUserId.Value);
+            ViewBag.FilteredByUser = assignedUserId.Value;
             return View(assignedTasks);
         }
 
@@ -107,7 +107,7 @@ public class TodoTasksController : Controller
 
     public async Task<IActionResult> MyTasks(string? status, string? search, string? sortOrder)
     {
-        var userId = "Anuki";
+        var userId = 1;
 
         var tasks = await _taskService.GetTasksByUserIdAsync(userId);
 

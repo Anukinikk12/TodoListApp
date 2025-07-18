@@ -56,7 +56,7 @@ public class TodoTaskRepository : ITodoTaskRepository
         }
     }
 
-    public async Task<IEnumerable<TodoTask>> GetTasksByUserIdAsync(string userId)
+    public async Task<IEnumerable<TodoTask>> GetTasksByUserIdAsync(int userId)
     {
         return await _context.TodoTasks
             .Where(t => t.AssignedUserId == userId)

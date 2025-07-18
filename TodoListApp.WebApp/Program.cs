@@ -5,6 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSession();
 builder.Services.AddHttpClient<ITodoListWebApiService, TodoListWebApiService>(client =>
 {
     client.BaseAddress = new Uri("http://localhost:5074");
@@ -20,6 +21,10 @@ builder.Services.AddHttpClient<ICommentWebApiService, CommentWebApiService>(clie
     client.BaseAddress = new Uri("http://localhost:5074");
 });
 
+builder.Services.AddHttpClient<IUserWebApiService, UserWebApiService>(client =>
+{
+    client.BaseAddress = new Uri("http://localhost:5074");
+});
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -32,6 +37,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseSession();
 
 app.UseRouting();
 
@@ -39,6 +45,6 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Users}/{action=Login}/{id?}");
 
 app.Run();

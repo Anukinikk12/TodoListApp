@@ -10,6 +10,6 @@ namespace TodoListApp.Services.Interfaces
         Task<TodoTask> CreateAsync(TodoTask task);
         Task<bool> UpdateAsync(TodoTask task);
         Task<bool> DeleteAsync(int id);
-        Task<IEnumerable<TodoTask>> GetTasksByUserIdAsync(string userId);
+        Task<IEnumerable<TodoTask>> GetTasksByUserIdAsync(int userId);
     }
 }

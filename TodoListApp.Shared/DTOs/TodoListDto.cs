@@ -1,5 +1,3 @@
-using TodoListApp.Domain.Entities;
-
 namespace TodoListApp.SharedLib.DTOs;
 public class TodoListDto
 {

@@ -9,5 +9,5 @@ public interface ITodoTaskRepository
     Task AddAsync(TodoTask task);
     Task UpdateAsync(TodoTask task);
     Task DeleteAsync(int id);
-    Task<IEnumerable<TodoTask>> GetTasksByUserIdAsync(string userId);
+    Task<IEnumerable<TodoTask>> GetTasksByUserIdAsync(int userId);
 }

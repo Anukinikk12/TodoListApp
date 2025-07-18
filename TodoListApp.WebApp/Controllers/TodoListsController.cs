@@ -15,6 +15,11 @@ public class TodoListsController : Controller
 
     public async Task<IActionResult> Index()
     {
+        //if (HttpContext.Session.GetInt32("UserId") == null)
+        //{
+        //    return RedirectToAction("Login", "Users");
+        //}
+
         var items = await _service.GetAllAsync();
         return View(items);
     }

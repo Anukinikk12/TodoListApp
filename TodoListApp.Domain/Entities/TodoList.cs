@@ -5,5 +5,5 @@ public class TodoList
     public string Title { get; set; } = null!;
     public string? Description { get; set; }
     public bool IsCompleted { get; set; }
-    public ICollection<TodoTask> Tasks { get; set; }
+    public ICollection<TodoTask> Tasks { get; set; } = new List<TodoTask>();
 }

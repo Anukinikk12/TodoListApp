@@ -9,6 +9,7 @@ public class TodoListDbContext : DbContext
     public DbSet<TodoList> TodoLists { get; set; } = null!;
     public DbSet<TodoTask> TodoTasks { get; set; }
     public DbSet<Comment> Comments { get; set; } = null!;
+    public DbSet<User> Users { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -23,6 +24,12 @@ public class TodoListDbContext : DbContext
         .WithMany(t => t.Comments)
         .HasForeignKey(c => c.TodoTaskId)
         .OnDelete(DeleteBehavior.Cascade);
+
+        _ = modelBuilder.Entity<TodoTask>()
+        .HasOne(t => t.AssignedUser)
+        .WithMany(u => u.Tasks)
+        .HasForeignKey(t => t.AssignedUserId)
+        .OnDelete(DeleteBehavior.SetNull);
 
         base.OnModelCreating(modelBuilder);
     }

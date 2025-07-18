@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using TodoListApp.Data;
 using TodoListApp.Data.Repositories;
 using TodoListApp.Domain.Repositories;
+using TodoListApp.Infrastructure.Repositories;
 using TodoListApp.Services;
 using TodoListApp.Services.Interfaces;
 
@@ -19,6 +20,8 @@ builder.Services.AddScoped<ITodoTaskRepository, TodoTaskRepository>();
 builder.Services.AddScoped<ITodoTaskService, TodoTaskService>();
 builder.Services.AddScoped<ICommentRepository, CommentRepository>();
 builder.Services.AddScoped<ICommentService, CommentService>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 
 var app = builder.Build();

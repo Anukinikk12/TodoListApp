@@ -47,11 +47,11 @@ Here are some hints for you:
 | EP06 | US23       | Add a new comment to the task.                                                  | 6        |+              |
 | EP06 | US24       | Delete a comment that is added to a task.                                       | 6        |+              |
 | EP06 | US25       | Edit a new comment                                                              | 6        |+              |
-| EP07 | US26       | Sign up                                                                         | 7        |               |
-| EP07 | US27       | Sign in                                                                         | 7        |               |
-| EP07 | US28       | Sign out                                                                        | 7        |               |
+| EP07 | US26       | Sign up                                                                         | 7        |+              |
+| EP07 | US27       | Sign in                                                                         | 7        |+              |
+| EP07 | US28       | Sign out                                                                        | 7        |+              |
 | EP07 | US29       | Restore password                                                                | 8        |               |
-| EP08 | US30       | Application menu                                                                | 4        |               |
+| EP08 | US30       | Application menu                                                                | 4        |+              |
 
 
 ## Software Architecture

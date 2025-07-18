@@ -58,7 +58,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
         return result ?? new List<TodoTaskDto>();
     }
 
-    public async Task<List<TodoTaskDto>> GetTasksByUserIdAsync(string userId)
+    public async Task<List<TodoTaskDto>> GetTasksByUserIdAsync(int userId)
     {
         var response = await _httpClient.GetAsync($"api/todotasks/assigned/{userId}");
         if (!response.IsSuccessStatusCode)
