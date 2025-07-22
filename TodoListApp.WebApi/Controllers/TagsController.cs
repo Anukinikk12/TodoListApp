@@ -23,7 +23,7 @@ namespace TodoListApp.WebApi.Controllers
             var dtoList = tags.Select(tag => new TagsDto
             {
                 Id = tag.Id,
-                Name = tag.Name
+                Name = tag.Name!
             }).ToList();
 
             return Ok(dtoList);
@@ -38,7 +38,7 @@ namespace TodoListApp.WebApi.Controllers
             var dto = new TagsDto
             {
                 Id = tag.Id,
-                Name = tag.Name
+                Name = tag.Name!
             };
 
             return Ok(dto);

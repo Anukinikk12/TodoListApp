@@ -22,10 +22,10 @@ public class UsersController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(UserDto userDto)
     {
-        if (!ModelState.IsValid)
+        if (!this.ModelState.IsValid)
             return View(userDto);
 
-        await _userService.AddAsync(userDto);
+        _ = await this._userService.AddAsync(userDto);
         return RedirectToAction("Login");
     }
 
@@ -36,26 +36,27 @@ public class UsersController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+#pragma warning disable S6967 // ModelState.IsValid should be called in controller actions
     public async Task<IActionResult> Login(LoginDto dto)
     {
-        var isValid = await _userService.ValidateUserAsync(dto.Username, dto.Password);
+        var isValid = await this._userService.ValidateUserAsync(dto.Username!, dto.Password!);
 
         if (!isValid)
         {
-            ModelState.AddModelError("", "Invalid username or password.");
+            this.ModelState.AddModelError("", "Invalid username or password.");
             return View(dto);
         }
 
-        var foundUser = await _userService.GetByUsernameAsync(dto.Username);
-        HttpContext.Session.SetInt32("UserId", foundUser!.Id);
-        HttpContext.Session.SetString("Username", foundUser.Username);
+        var foundUser = await this._userService.GetByUsernameAsync(dto.Username!);
+        this.HttpContext.Session.SetInt32("UserId", foundUser!.Id);
+        this.HttpContext.Session.SetString("Username", foundUser.Username!);
 
         return RedirectToAction("Index", "TodoLists");
     }
 
     public IActionResult Logout()
     {
-        HttpContext.Session.Clear();
+        this.HttpContext.Session.Clear();
         return RedirectToAction("Login");
     }
 }

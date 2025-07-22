@@ -76,7 +76,7 @@ public class UsersController : ControllerBase
     [HttpPost("validate")]
     public async Task<ActionResult<bool>> Validate([FromBody] LoginDto login)
     {
-        var isValid = await _userService.ValidateUserAsync(login.Username, login.Password);
+        var isValid = await _userService.ValidateUserAsync(login.Username!, login.Password!);
         return Ok(isValid);
     }
 

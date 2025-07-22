@@ -1,3 +1,5 @@
+#pragma warning disable S6967 // ModelState.IsValid should be called in controller actions
+#pragma warning disable S4144 // Methods should not have identical implementations
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.Services.Interfaces;
 using TodoListApp.SharedLib.DTOs;
@@ -58,7 +60,7 @@ namespace TodoListApp.WebApp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(CommentDto comment)
         {
-            await _commentService.DeleteAsync(comment.Id);
+            _ = await this._commentService.DeleteAsync(comment.Id);
             return RedirectToAction("Details", "TodoTasks", new { id = comment.TodoTaskId });
         }
     }

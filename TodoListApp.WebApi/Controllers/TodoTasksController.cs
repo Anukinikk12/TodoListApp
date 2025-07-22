@@ -35,7 +35,7 @@ namespace TodoListApp.WebApi.Controllers
                     .Select(tag => new TagsDto
                     {
                         Id = tag.Id,
-                        Name = tag.Name
+                        Name = tag.Name!
                     })
                     .ToList() ?? []
             });
@@ -70,7 +70,7 @@ namespace TodoListApp.WebApi.Controllers
                     .Select(tag => new TagsDto
                     {
                         Id = tag.Id,
-                        Name = tag.Name
+                        Name = tag.Name!
                     })
                     .ToList() ?? []
             };
@@ -144,7 +144,7 @@ namespace TodoListApp.WebApi.Controllers
                 StartDate = created.StartDate,
                 EndDate = created.EndDate,
                 IsOverdue = !created.IsCompleted && created.EndDate.HasValue && created.EndDate.Value < DateTime.Now,
-                Tags = created.Tags.Select(t => new TagsDto { Id = t.Id, Name = t.Name }).ToList()
+                Tags = created.Tags.Select(t => new TagsDto { Id = t.Id, Name = t.Name! }).ToList()
             };
 
             return CreatedAtAction(nameof(Get), new { id = created.Id }, createdDto);

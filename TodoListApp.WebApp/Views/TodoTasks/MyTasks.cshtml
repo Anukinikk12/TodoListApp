@@ -11,9 +11,12 @@
 
     string GetSortIcon(string column)
     {
-        return currentSort == column ? "↑"
-             : currentSort == column + "_desc" ? "↓"
-             : "";
+        if (currentSort == column)
+            return "↑";
+        else if (currentSort == column + "_desc")
+            return "↓";
+        else
+            return "";
     }
 }
 
