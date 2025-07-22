@@ -31,25 +31,35 @@ public class UserService : IUserService
         return await _userRepository.GetAllAsync();
     }
 
-    public async Task AddAsync(UserDto user)
+    public static void ValidateAddUser(UserDto user)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (string.IsNullOrWhiteSpace(user.Password))
             throw new ArgumentException(nameof(user.Password));
+    }
+
+    public async Task AddAsync(UserDto user)
+    {
+        ValidateAddUser(user);
 
         var entity = new User
         {
             Username = user.Username,
             Email = user.Email,
-            PasswordHash = HashPassword(user.Password)
+            PasswordHash = HashPassword(user.Password!)
         };
 
         await _userRepository.AddAsync(entity);
     }
 
-    public async Task UpdateAsync(UserDto user)
+    public static void ValidateUpdateUser(UserDto user)
     {
         ArgumentNullException.ThrowIfNull(user);
+    }
+
+    public async Task UpdateAsync(UserDto user)
+    {
+        ValidateUpdateUser(user);
 
         var entity = await _userRepository.GetByIdAsync(user.Id) ?? throw new InvalidOperationException($"User with ID {user.Id} not found.");
         entity.Username = user.Username;
