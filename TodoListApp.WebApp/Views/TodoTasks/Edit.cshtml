@@ -16,17 +16,17 @@
     </div>
 
     <div>
-        <label asp-for="IsCompleted">IsCompleted</label>
+        <label for="IsCompleted">IsCompleted</label>
         <input asp-for="IsCompleted" type="checkbox" />
     </div>
 
     <div>
-        <label asp-for="TodoListId">TodoListId</label>
+        <label for="TodoListId">TodoListId</label>
         <input asp-for="TodoListId" />
     </div>
 
     <div>
-        <label>Tags:</label>
+        <label for="Tags">Tags:</label>
         <div>
             @if (Model.Tags != null && Model.Tags.Any())
             {
