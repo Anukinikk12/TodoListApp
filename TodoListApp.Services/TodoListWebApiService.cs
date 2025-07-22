@@ -19,11 +19,12 @@ public class TodoListWebApiService : ITodoListWebApiService
         if (!response.IsSuccessStatusCode)
         {
             var message = await response.Content.ReadAsStringAsync();
-            throw new Exception($"API Error: {response.StatusCode} - {message}");
+            var exception = new Exception($"API Error: {response.StatusCode} - {message}");
+            throw exception;
         }
 
         var result = await response.Content.ReadFromJsonAsync<List<TodoListDto>>();
-        return result ?? new List<TodoListDto>();
+        return result ?? [];
     }
 
     public async Task<TodoListDto?> GetByIdAsync(int id)

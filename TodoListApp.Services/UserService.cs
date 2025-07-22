@@ -33,7 +33,9 @@ public class UserService : IUserService
 
     public async Task AddAsync(UserDto user)
     {
-        if (user == null) throw new ArgumentNullException(nameof(user));
+        ArgumentNullException.ThrowIfNull(user);
+        if (string.IsNullOrWhiteSpace(user.Password))
+            throw new ArgumentException(nameof(user.Password));
 
         var entity = new User
         {
@@ -47,16 +49,15 @@ public class UserService : IUserService
 
     public async Task UpdateAsync(UserDto user)
     {
-        if (user == null) throw new ArgumentNullException(nameof(user));
+        ArgumentNullException.ThrowIfNull(user);
 
-        var entity = await _userRepository.GetByIdAsync(user.Id);
-
-        user.Username = user.Username;
-        user.Email = user.Email;
+        var entity = await _userRepository.GetByIdAsync(user.Id) ?? throw new InvalidOperationException($"User with ID {user.Id} not found.");
+        entity.Username = user.Username;
+        entity.Email = user.Email;
 
         if (!string.IsNullOrEmpty(user.Password))
         {
-            user.Password = HashPassword(user.Password);
+            entity.PasswordHash = HashPassword(user.Password);
         }
 
         await _userRepository.UpdateAsync(entity);
@@ -81,6 +82,7 @@ public class UserService : IUserService
     private static string HashPassword(string password)
     {
         using var sha256 = SHA256.Create();
+#pragma warning disable CA1850 // Prefer static 'HashData' method over 'ComputeHash'
         var bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
         return Convert.ToBase64String(bytes);
     }

@@ -1,5 +1,6 @@
 using TodoListApp.SharedLib.DTOs;
 
+namespace TodoListApp.Services.Interfaces;
 public interface ICommentWebApiService
 {
     Task<List<CommentDto>> GetByTaskIdAsync(int taskId);

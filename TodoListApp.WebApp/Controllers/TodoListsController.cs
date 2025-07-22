@@ -1,3 +1,5 @@
+#pragma warning disable S6967 // ModelState.IsValid should be called in controller actions
+#pragma warning disable S4144 // Methods should not have identical implementations
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.Services.Interfaces;
 using TodoListApp.SharedLib.DTOs;
@@ -15,16 +17,11 @@ public class TodoListsController : Controller
 
     public async Task<IActionResult> Index()
     {
-        //if (HttpContext.Session.GetInt32("UserId") == null)
-        //{
-        //    return RedirectToAction("Login", "Users");
-        //}
-
         var items = await _service.GetAllAsync();
         return View(items);
     }
 
-    public IActionResult Create() => View();
+    public IActionResult Create() => this.View();
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -33,7 +30,7 @@ public class TodoListsController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        await _service.AddAsync(model);
+        _ = await this._service.AddAsync(model);
         return RedirectToAction(nameof(Index));
     }
 
@@ -48,9 +45,11 @@ public class TodoListsController : Controller
     public async Task<IActionResult> Edit(TodoListDto model)
     {
         if (!ModelState.IsValid)
+        {
             return View(model);
+        }
 
-        await _service.UpdateAsync(model);
+        _ = await _service.UpdateAsync(model);
         return RedirectToAction(nameof(Index));
     }
 
@@ -64,7 +63,7 @@ public class TodoListsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        await _service.DeleteAsync(id);
+        _ = await this._service.DeleteAsync(id);
         return RedirectToAction(nameof(Index));
     }
 }

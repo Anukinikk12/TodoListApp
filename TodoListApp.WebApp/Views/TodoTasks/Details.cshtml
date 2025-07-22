@@ -53,7 +53,7 @@
                 <option disabled selected>Select a tag</option>
                 @foreach (var tag in availableTags)
                 {
-                    if (Model.Tags.All(t => t.Id != tag.Id)) // show only tags not assigned
+                    @if (Model.Tags != null && Model.Tags.All(t => t.Id != tag.Id))
                     {
                         <option value="@tag.Id">@tag.Name</option>
                     }

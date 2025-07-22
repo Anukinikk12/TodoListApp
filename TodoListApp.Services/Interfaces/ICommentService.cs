@@ -1,3 +1,6 @@
+using TodoListApp.Domain.Entities;
+
+namespace TodoListApp.Services.Interfaces;
 public interface ICommentService
 {
     Task<IEnumerable<Comment>> GetByTaskIdAsync(int taskId);

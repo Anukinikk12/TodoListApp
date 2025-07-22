@@ -1,3 +1,5 @@
+#pragma warning disable S4144 // Methods should not have identical implementations
+#pragma warning disable S6967 // ModelState.IsValid should be called in controller actions
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.Services.Interfaces;
 using TodoListApp.SharedLib.DTOs;
@@ -19,25 +21,25 @@ public class TodoTasksController : Controller
     {
         if (assignedUserId.HasValue)
         {
-            var assignedTasks = await _taskService.GetTasksByUserIdAsync(assignedUserId.Value);
-            ViewBag.FilteredByUser = assignedUserId.Value;
+            var assignedTasks = await this._taskService.GetTasksByUserIdAsync(assignedUserId.Value);
+            this.ViewBag.FilteredByUser = assignedUserId.Value;
             return View(assignedTasks);
         }
 
         if (todoListId.HasValue)
         {
-            var tasks = await _taskService.GetByTodoListIdAsync(todoListId.Value);
-            ViewBag.TodoListId = todoListId.Value;
+            var tasks = await this._taskService.GetByTodoListIdAsync(todoListId.Value);
+            this.ViewBag.TodoListId = todoListId.Value;
             return View(tasks);
         }
 
-        var allTasks = await _taskService.GetAllAsync();
+        var allTasks = await this._taskService.GetAllAsync();
         return View(allTasks);
     }
 
     public async Task<IActionResult> Details(int id)
     {
-        var task = await _taskService.GetByIdAsync(id);
+        var task = await this._taskService.GetByIdAsync(id);
         if (task == null)
             return NotFound();
 
@@ -54,26 +56,26 @@ public class TodoTasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(TodoTaskDto taskDto)
     {
-        if (!ModelState.IsValid)
+        if (!this.ModelState.IsValid)
             return View(taskDto);
 
-        var success = await _taskService.AddAsync(taskDto);
+        var success = await this._taskService.AddAsync(taskDto);
         if (success)
             return RedirectToAction(nameof(Index), new { todoListId = taskDto.TodoListId });
 
-        ModelState.AddModelError("", "Failed to create task.");
+        this.ModelState.AddModelError("", "Failed to create task.");
         return View(taskDto);
     }
 
     public async Task<IActionResult> Edit(int id)
     {
-        var task = await _taskService.GetByIdAsync(id);
+        var task = await this._taskService.GetByIdAsync(id);
         if (task == null)
             return NotFound();
 
-        var allTags = await _tagService.GetAllAsync();
+        var allTags = await this._tagService.GetAllAsync();
 
-        ViewBag.AvailableTags = allTags
+        this.ViewBag.AvailableTags = allTags
             .Where(tag => task.Tags.All(t => t.Id != tag.Id))
             .ToList();
 
@@ -85,33 +87,32 @@ public class TodoTasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, TodoTaskDto taskDto)
     {
-        if (!ModelState.IsValid)
+        if (!this.ModelState.IsValid)
         {
-            var allTags = await _tagService.GetAllAsync();
-            ViewBag.AvailableTags = allTags
+            var allTags = await this._tagService.GetAllAsync();
+            this.ViewBag.AvailableTags = allTags
                 .Where(tag => taskDto.Tags.All(t => t.Id != tag.Id))
                 .ToList();
 
             return View(taskDto);
         }
 
-        var success = await _taskService.UpdateAsync(id, taskDto);
+        var success = await this._taskService.UpdateAsync(id, taskDto);
         if (success)
             return RedirectToAction(nameof(Index));
 
-        var tags = await _tagService.GetAllAsync();
-        ViewBag.AvailableTags = tags
+        var tags = await this._tagService.GetAllAsync();
+        this.ViewBag.AvailableTags = tags
             .Where(tag => taskDto.Tags.All(t => t.Id != tag.Id))
             .ToList();
 
-        ModelState.AddModelError("", "Failed to update task.");
+        this.ModelState.AddModelError("", "Failed to update task.");
         return View(taskDto);
     }
 
-
     public async Task<IActionResult> Delete(int id)
     {
-        var task = await _taskService.GetByIdAsync(id);
+        var task = await this._taskService.GetByIdAsync(id);
         if (task == null)
             return NotFound();
 
@@ -122,7 +123,7 @@ public class TodoTasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        _ = await _taskService.DeleteAsync(id);
+        _ = await this._taskService.DeleteAsync(id);
         return RedirectToAction(nameof(Index));
     }
 
@@ -130,7 +131,7 @@ public class TodoTasksController : Controller
     {
         var userId = 2;
 
-        var tasks = await _taskService.GetTasksByUserIdAsync(userId);
+        var tasks = await this._taskService.GetTasksByUserIdAsync(userId);
 
         if (!string.IsNullOrEmpty(status))
         {
@@ -163,12 +164,12 @@ public class TodoTasksController : Controller
     [HttpPost]
     public async Task<IActionResult> ChangeStatus(int id)
     {
-        var task = await _taskService.GetByIdAsync(id);
+        var task = await this._taskService.GetByIdAsync(id);
         if (task == null)
             return NotFound();
 
         task.IsCompleted = !task.IsCompleted;
-        _ = await _taskService.UpdateAsync(id, task);
+        _ = await this._taskService.UpdateAsync(id, task);
 
         return RedirectToAction(nameof(MyTasks)); // or wherever you show the list
     }
@@ -179,21 +180,21 @@ public class TodoTasksController : Controller
         if (taskId == 0 || tagId == 0)
             return BadRequest();
 
-        await _taskService.AddTagToTaskAsync(taskId, tagId);
+        await this._taskService.AddTagToTaskAsync(taskId, tagId);
         return RedirectToAction(nameof(Edit), new { id = taskId });
     }
 
     [HttpPost]
     public async Task<IActionResult> RemoveTag(int taskId, int tagId)
     {
-        await _taskService.RemoveTagFromTaskAsync(taskId, tagId);
+        await this._taskService.RemoveTagFromTaskAsync(taskId, tagId);
         return RedirectToAction(nameof(Edit), new { id = taskId });
     }
 
     [HttpPost]
     public async Task<IActionResult> UpdateTags(int taskId, List<int> tagIds)
     {
-        await _taskService.UpdateTagsAsync(taskId, tagIds);
+        await this._taskService.UpdateTagsAsync(taskId, tagIds);
         return RedirectToAction(nameof(Edit), new { id = taskId });
     }
 

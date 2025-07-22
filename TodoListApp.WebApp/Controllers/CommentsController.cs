@@ -1,61 +1,65 @@
 using Microsoft.AspNetCore.Mvc;
+using TodoListApp.Services.Interfaces;
 using TodoListApp.SharedLib.DTOs;
 
-public class CommentsController : Controller
+namespace TodoListApp.WebApp.Controllers
 {
-    private readonly ICommentWebApiService _commentService;
-
-    public CommentsController(ICommentWebApiService commentService)
+    public class CommentsController : Controller
     {
-        _commentService = commentService;
-    }
+        private readonly ICommentWebApiService _commentService;
 
-    [HttpGet]
-    public IActionResult Create(int taskId)
-    {
-        var comment = new CommentDto { TodoTaskId = taskId };
-        return View(comment);
-    }
+        public CommentsController(ICommentWebApiService commentService)
+        {
+            _commentService = commentService;
+        }
 
-    [HttpPost]
-    public async Task<IActionResult> Create(CommentDto comment)
-    {
-        if (!ModelState.IsValid)
+        [HttpGet]
+        public IActionResult Create(int taskId)
+        {
+            var comment = new CommentDto { TodoTaskId = taskId };
             return View(comment);
+        }
 
-        await _commentService.AddAsync(comment);
-        return RedirectToAction("Details", "TodoTasks", new { id = comment.TodoTaskId });
-    }
+        [HttpPost]
+        public async Task<IActionResult> Create(CommentDto comment)
+        {
+            if (!ModelState.IsValid)
+                return View(comment);
+
+            _ = await _commentService.AddAsync(comment);
+            return RedirectToAction("Details", "TodoTasks", new { id = comment.TodoTaskId });
+        }
 
 
-    public async Task<IActionResult> Edit(int id)
-    {
-        var comment = await _commentService.GetByIdAsync(id);
-        if (comment == null) return NotFound();
-        return View(comment);
-    }
+        public async Task<IActionResult> Edit(int id)
+        {
+            var comment = await _commentService.GetByIdAsync(id);
+            if (comment == null) return NotFound();
+            return View(comment);
+        }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(CommentDto comment)
-    {
-        if (!ModelState.IsValid) return View(comment);
-        await _commentService.UpdateAsync(comment.Id, comment);
-        return RedirectToAction("Details", "TodoTasks", new { id = comment.TodoTaskId });
-    }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(CommentDto comment)
+        {
+            if (!ModelState.IsValid) return View(comment);
+            _ = await this._commentService.UpdateAsync(comment.Id, comment);
+            return RedirectToAction("Details", "TodoTasks", new { id = comment.TodoTaskId });
+        }
 
-    public async Task<IActionResult> Delete(int id)
-    {
-        var comment = await _commentService.GetByIdAsync(id);
-        if (comment == null) return NotFound();
-        return View(comment);
-    }
+        public async Task<IActionResult> Delete(int id)
+        {
+            var comment = await _commentService.GetByIdAsync(id);
+            if (comment == null) return NotFound();
+            return View(comment);
+        }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(CommentDto comment)
-    {
-        await _commentService.DeleteAsync(comment.Id);
-        return RedirectToAction("Details", "TodoTasks", new { id = comment.TodoTaskId });
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(CommentDto comment)
+        {
+            await _commentService.DeleteAsync(comment.Id);
+            return RedirectToAction("Details", "TodoTasks", new { id = comment.TodoTaskId });
+        }
     }
 }

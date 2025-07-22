@@ -11,19 +11,19 @@ public class TodoTaskRepository : ITodoTaskRepository
 
     public TodoTaskRepository(TodoListDbContext context)
     {
-        _context = context;
+        this._context = context;
     }
 
     public async Task<IEnumerable<TodoTask>> GetAllByListIdAsync(int todoListId)
     {
-        return await _context.TodoTasks
+        return await this._context.TodoTasks
             .Where(task => task.TodoListId == todoListId)
             .ToListAsync();
     }
 
     public async Task<IEnumerable<TodoTask>> GetAllAsync()
     {
-        return await _context.TodoTasks
+        return await this._context.TodoTasks
             .Include(t => t.Tags)
             .Include(t => t.TodoList)
             .ToListAsync();
@@ -31,7 +31,7 @@ public class TodoTaskRepository : ITodoTaskRepository
 
     public async Task<TodoTask?> GetByIdAsync(int id)
     {
-        return await _context.TodoTasks
+        return await this._context.TodoTasks
             .Include(t => t.Tags)
             .Include(t => t.TodoList)
             .Include(t => t.Comments)
@@ -44,7 +44,7 @@ public class TodoTaskRepository : ITodoTaskRepository
 
         foreach (var tag in tags)
         {
-            var existingTag = await _context.Tags
+            var existingTag = await this._context.Tags
                 .FirstOrDefaultAsync(t => t.Name == tag.Name);
 
             if (existingTag == null)
@@ -54,7 +54,7 @@ public class TodoTaskRepository : ITodoTaskRepository
                 _ = await this._context.SaveChangesAsync();
             }
 
-            var exists = await _context.TaskTags.AnyAsync(tt =>
+            var exists = await this._context.TaskTags.AnyAsync(tt =>
                 tt.TodoTaskId == task.Id && tt.TagId == existingTag.Id);
 
             if (!exists)
@@ -70,7 +70,7 @@ public class TodoTaskRepository : ITodoTaskRepository
 
         _ = await this._context.SaveChangesAsync();
 
-        var loaded = await _context.TodoTasks
+        var loaded = await this._context.TodoTasks
             .Include(t => t.TagsLink)
             .ThenInclude(tt => tt.Tag)
             .FirstOrDefaultAsync(t => t.Id == task.Id);
@@ -87,7 +87,7 @@ public class TodoTaskRepository : ITodoTaskRepository
 
     public async Task DeleteAsync(int id)
     {
-        var entity = await _context.TodoTasks.FindAsync(id);
+        var entity = await this._context.TodoTasks.FindAsync(id);
         if (entity != null)
         {
             _ = this._context.TodoTasks.Remove(entity);
@@ -97,24 +97,28 @@ public class TodoTaskRepository : ITodoTaskRepository
 
     public async Task<IEnumerable<TodoTask>> GetTasksByUserIdAsync(int userId)
     {
-        return await _context.TodoTasks
+        return await this._context.TodoTasks
             .Where(t => t.AssignedUserId == userId)
             .ToListAsync();
     }
 
     public async Task AddTagToTaskAsync(int taskId, int tagId)
     {
-        var taskExists = await _context.TodoTasks.AnyAsync(t => t.Id == taskId);
-        var tagExists = await _context.Tags.AnyAsync(t => t.Id == tagId);
+        var taskExists = await this._context.TodoTasks.AnyAsync(t => t.Id == taskId);
+        var tagExists = await this._context.Tags.AnyAsync(t => t.Id == tagId);
 
         if (!taskExists || !tagExists)
+        {
             throw new KeyNotFoundException("Task or Tag not found.");
+        }
 
-        var existingLink = await _context.TaskTags
+        var existingLink = await this._context.TaskTags
             .FirstOrDefaultAsync(tt => tt.TodoTaskId == taskId && tt.TagId == tagId);
 
         if (existingLink != null)
+        {
             return;
+        }
 
         var taskTag = new TaskTag
         {
@@ -131,7 +135,7 @@ public class TodoTaskRepository : ITodoTaskRepository
 
     public async Task RemoveTagFromTaskAsync(int taskId, int tagId)
     {
-        var existingLink = await _context.TaskTags
+        var existingLink = await this._context.TaskTags
             .FirstOrDefaultAsync(tt => tt.TodoTaskId == taskId && tt.TagId == tagId);
 
         if (existingLink != null)
@@ -143,20 +147,20 @@ public class TodoTaskRepository : ITodoTaskRepository
 
     public async Task UpdateTagsAsync(int taskId, IEnumerable<int> tagIds)
     {
-        var existingLinks = await _context.TaskTags
+        var existingLinks = await this._context.TaskTags
             .Where(tt => tt.TodoTaskId == taskId)
             .ToListAsync();
 
         var toRemove = existingLinks.Where(tt => !tagIds.Contains(tt.TagId)).ToList();
-        if (toRemove.Any())
+        if (toRemove.Count != 0)
         {
-            _context.TaskTags.RemoveRange(toRemove);
+            this._context.TaskTags.RemoveRange(toRemove);
         }
         var existingTagIds = existingLinks.Select(tt => tt.TagId).ToHashSet();
         var toAdd = tagIds.Where(id => !existingTagIds.Contains(id))
                           .Select(id => new TaskTag { TodoTaskId = taskId, TagId = id });
 
-        await _context.TaskTags.AddRangeAsync(toAdd);
+        await this._context.TaskTags.AddRangeAsync(toAdd);
 
         _ = await this._context.SaveChangesAsync();
     }

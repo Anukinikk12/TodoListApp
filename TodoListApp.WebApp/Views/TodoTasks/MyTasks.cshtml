@@ -1,8 +1,8 @@
 @model IEnumerable<TodoListApp.SharedLib.DTOs.TodoTaskDto>
 
 @{
-    string currentFilter = Context.Request.Query["filterStatus"];
-    string currentSort = Context.Request.Query["sortOrder"];
+    string currentFilter = Context.Request.Query["filterStatus"].ToString();
+    string currentSort = Context.Request.Query["sortOrder"].ToString();
     string GetSortDirection(string column)
     {
         if (currentSort == column) return column + "_desc";

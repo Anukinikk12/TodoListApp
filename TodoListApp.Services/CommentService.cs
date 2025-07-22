@@ -1,3 +1,6 @@
+using TodoListApp.Domain.Entities;
+using TodoListApp.Domain.Repositories;
+
 namespace TodoListApp.Services.Interfaces;
 public class CommentService : ICommentService
 {

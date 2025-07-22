@@ -1,45 +1,51 @@
 using System.Net.Http.Json;
+using TodoListApp.Services.Interfaces;
 using TodoListApp.SharedLib.DTOs;
 
-public class CommentWebApiService : ICommentWebApiService
+namespace TodoListApp.Services
 {
-    private readonly HttpClient _httpClient;
-
-    public CommentWebApiService(HttpClient httpClient)
+    public class CommentWebApiService : ICommentWebApiService
     {
-        _httpClient = httpClient;
-    }
+        private readonly HttpClient _httpClient;
 
-    public async Task<List<CommentDto>> GetByTaskIdAsync(int taskId)
-    {
-        var response = await _httpClient.GetAsync($"api/comments/task/{taskId}");
-        if (!response.IsSuccessStatusCode)
-            return new List<CommentDto>();
+        public CommentWebApiService(HttpClient httpClient)
+        {
+            this._httpClient = httpClient;
+        }
 
-        var result = await response.Content.ReadFromJsonAsync<List<CommentDto>>();
-        return result ?? new List<CommentDto>();
-    }
+        public async Task<List<CommentDto>> GetByTaskIdAsync(int taskId)
+        {
+            var response = await this._httpClient.GetAsync($"api/comments/task/{taskId}");
+            if (!response.IsSuccessStatusCode)
+            {
+                return [];
+            }
 
-    public async Task<bool> AddAsync(CommentDto comment)
-    {
-        var response = await _httpClient.PostAsJsonAsync("api/comments", comment);
-        return response.IsSuccessStatusCode;
-    }
+            var result = await response.Content.ReadFromJsonAsync<List<CommentDto>>();
+            return result ?? [];
+        }
 
-    public async Task<bool> UpdateAsync(int id, CommentDto comment)
-    {
-        var response = await _httpClient.PutAsJsonAsync($"api/comments/{id}", comment);
-        return response.IsSuccessStatusCode;
-    }
+        public async Task<bool> AddAsync(CommentDto comment)
+        {
+            var response = await this._httpClient.PostAsJsonAsync("api/comments", comment);
+            return response.IsSuccessStatusCode;
+        }
 
-    public async Task<bool> DeleteAsync(int id)
-    {
-        var response = await _httpClient.DeleteAsync($"api/comments/{id}");
-        return response.IsSuccessStatusCode;
-    }
+        public async Task<bool> UpdateAsync(int id, CommentDto comment)
+        {
+            var response = await this._httpClient.PutAsJsonAsync($"api/comments/{id}", comment);
+            return response.IsSuccessStatusCode;
+        }
 
-    public async Task<CommentDto?> GetByIdAsync(int id)
-    {
-        return await _httpClient.GetFromJsonAsync<CommentDto>($"api/comments/{id}");
+        public async Task<bool> DeleteAsync(int id)
+        {
+            var response = await this._httpClient.DeleteAsync($"api/comments/{id}");
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<CommentDto?> GetByIdAsync(int id)
+        {
+            return await this._httpClient.GetFromJsonAsync<CommentDto>($"api/comments/{id}");
+        }
     }
 }

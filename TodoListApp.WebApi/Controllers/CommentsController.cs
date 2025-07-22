@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using TodoListApp.Domain.Entities;
+using TodoListApp.Services.Interfaces;
 using TodoListApp.SharedLib.DTOs;
 
 namespace TodoListApp.WebApi.Controllers

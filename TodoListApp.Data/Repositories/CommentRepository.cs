@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using TodoListApp.Domain.Entities;
+using TodoListApp.Domain.Repositories;
 
 namespace TodoListApp.Data.Repositories;
 public class CommentRepository : ICommentRepository
