@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\TodoListApp.Shared\TodoListApp.SharedLib.csproj" />
+  </ItemGroup>
+
 </Project>

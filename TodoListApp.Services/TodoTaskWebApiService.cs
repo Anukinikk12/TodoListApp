@@ -19,11 +19,12 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
         if (!response.IsSuccessStatusCode)
         {
             var message = await response.Content.ReadAsStringAsync();
-            throw new Exception($"API Error: {response.StatusCode} - {message}");
+            var exception = new Exception($"API Error: {response.StatusCode} - {message}");
+            throw exception;
         }
 
         var result = await response.Content.ReadFromJsonAsync<List<TodoTaskDto>>();
-        return result ?? new List<TodoTaskDto>();
+        return result ?? [];
     }
 
     public async Task<TodoTaskDto?> GetByIdAsync(int id)
@@ -52,10 +53,10 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
     {
         var response = await _httpClient.GetAsync($"api/todotasks/bylist/{todoListId}");
         if (!response.IsSuccessStatusCode)
-            return new List<TodoTaskDto>();
+            return [];
 
         var result = await response.Content.ReadFromJsonAsync<List<TodoTaskDto>>();
-        return result ?? new List<TodoTaskDto>();
+        return result ?? [];
     }
 
     public async Task<List<TodoTaskDto>> GetTasksByUserIdAsync(int userId)
@@ -64,10 +65,28 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
         if (!response.IsSuccessStatusCode)
         {
             var message = await response.Content.ReadAsStringAsync();
-            throw new Exception($"API Error: {response.StatusCode} - {message}");
+            var exception = new Exception($"API Error: {response.StatusCode} - {message}");
+            throw exception;
         }
         var result = await response.Content.ReadFromJsonAsync<List<TodoTaskDto>>();
-        return result ?? new List<TodoTaskDto>();
+        return result ?? [];
     }
 
+    public async Task AddTagToTaskAsync(int taskId, int tagId)
+    {
+        var response = await _httpClient.PostAsync($"api/todotasks/{taskId}/tags/{tagId}", null);
+        _ = response.EnsureSuccessStatusCode();
+    }
+
+    public async Task RemoveTagFromTaskAsync(int taskId, int tagId)
+    {
+        var response = await _httpClient.DeleteAsync($"api/todotasks/{taskId}/tags/{tagId}");
+        _ = response.EnsureSuccessStatusCode();
+    }
+
+    public async Task UpdateTagsAsync(int taskId, IEnumerable<int> tagIds)
+    {
+        var response = await _httpClient.PutAsJsonAsync($"api/todotasks/{taskId}/tags", tagIds);
+        _ = response.EnsureSuccessStatusCode();
+    }
 }

@@ -8,15 +8,15 @@ public class User
 
     [Required]
     [StringLength(20)]
-    public string Username { get; set; }
+    public string? Username { get; set; }
 
     [Required]
     [EmailAddress]
-    public string Email { get; set; }
+    public string? Email { get; set; }
 
     [Required]
-    public string PasswordHash { get; set; }
+    public string? PasswordHash { get; set; }
 
     [JsonIgnore]
-    public ICollection<TodoTask> Tasks { get; set; } = new List<TodoTask>();
+    public ICollection<TodoTask> Tasks { get; set; } = [];
 }

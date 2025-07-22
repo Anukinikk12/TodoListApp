@@ -4,7 +4,7 @@ namespace TodoListApp.Domain.Entities;
 public class TodoTask
 {
     public int Id { get; set; }
-    public string Description { get; set; } = null!;
+    public string? Description { get; set; } = null!;
     public bool IsCompleted { get; set; }
     public int TodoListId { get; set; }
     public int? AssignedUserId { get; set; }
@@ -14,6 +14,14 @@ public class TodoTask
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
     public bool IsOverdue => !IsCompleted && EndDate.HasValue && EndDate.Value < DateTime.Now;
-    public List<Comment> Comments { get; set; } = new();
-
+    public List<Comment> Comments { get; set; } = [];
+    public ICollection<TaskTag> TagsLink { get; set; } = [];
+    public List<Tags> Tags
+    {
+        get => this.TagsLink?.Select(t => t.Tag).ToList() ?? [];
+        set
+        {
+            TagsLink = value?.Select(tag => new TaskTag { Tag = tag }).ToList() ?? new List<TaskTag>();
+        }
+    }
 } 

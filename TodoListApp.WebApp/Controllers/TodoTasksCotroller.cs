@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.Services.Interfaces;
 using TodoListApp.SharedLib.DTOs;
@@ -8,10 +7,12 @@ namespace TodoListApp.WebApp.Controllers;
 public class TodoTasksController : Controller
 {
     private readonly ITodoTaskWebApiService _taskService;
+    private readonly ITagWebApiService _tagService;
 
-    public TodoTasksController(ITodoTaskWebApiService taskService)
+    public TodoTasksController(ITodoTaskWebApiService taskService, ITagWebApiService tagService)
     {
         _taskService = taskService;
+        this._tagService = tagService;
     }
 
     public async Task<IActionResult> Index(int? todoListId, int? assignedUserId)
@@ -70,23 +71,43 @@ public class TodoTasksController : Controller
         if (task == null)
             return NotFound();
 
+        var allTags = await _tagService.GetAllAsync();
+
+        ViewBag.AvailableTags = allTags
+            .Where(tag => task.Tags.All(t => t.Id != tag.Id))
+            .ToList();
+
         return View(task);
     }
+
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, TodoTaskDto taskDto)
     {
         if (!ModelState.IsValid)
+        {
+            var allTags = await _tagService.GetAllAsync();
+            ViewBag.AvailableTags = allTags
+                .Where(tag => taskDto.Tags.All(t => t.Id != tag.Id))
+                .ToList();
+
             return View(taskDto);
+        }
 
         var success = await _taskService.UpdateAsync(id, taskDto);
         if (success)
             return RedirectToAction(nameof(Index));
 
+        var tags = await _tagService.GetAllAsync();
+        ViewBag.AvailableTags = tags
+            .Where(tag => taskDto.Tags.All(t => t.Id != tag.Id))
+            .ToList();
+
         ModelState.AddModelError("", "Failed to update task.");
         return View(taskDto);
     }
+
 
     public async Task<IActionResult> Delete(int id)
     {
@@ -101,7 +122,7 @@ public class TodoTasksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var success = await _taskService.DeleteAsync(id);
+        _ = await _taskService.DeleteAsync(id);
         return RedirectToAction(nameof(Index));
     }
 
@@ -147,9 +168,33 @@ public class TodoTasksController : Controller
             return NotFound();
 
         task.IsCompleted = !task.IsCompleted;
-        await _taskService.UpdateAsync(id,task);
+        _ = await _taskService.UpdateAsync(id, task);
 
         return RedirectToAction(nameof(MyTasks)); // or wherever you show the list
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> AddTag(int taskId, int tagId)
+    {
+        if (taskId == 0 || tagId == 0)
+            return BadRequest();
+
+        await _taskService.AddTagToTaskAsync(taskId, tagId);
+        return RedirectToAction(nameof(Edit), new { id = taskId });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> RemoveTag(int taskId, int tagId)
+    {
+        await _taskService.RemoveTagFromTaskAsync(taskId, tagId);
+        return RedirectToAction(nameof(Edit), new { id = taskId });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> UpdateTags(int taskId, List<int> tagIds)
+    {
+        await _taskService.UpdateTagsAsync(taskId, tagIds);
+        return RedirectToAction(nameof(Edit), new { id = taskId });
     }
 
 }

@@ -9,6 +9,8 @@ public class TodoTaskDto
     public string? AssignedUsername { get; set; }
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
-    public bool IsOverdue {  get; set; }
-    public List<CommentDto> Comments { get; set; } = new List<CommentDto>();
+    public bool IsOverdue { get; set; }
+    public List<CommentDto> Comments { get; set; } = [];
+    public List<TagsDto> Tags { get; set; } = [];
+    public List<string>? TagNames { get; set; } = [];
 }

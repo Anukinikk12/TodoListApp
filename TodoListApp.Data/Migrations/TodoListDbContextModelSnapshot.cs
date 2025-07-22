@@ -47,6 +47,58 @@ namespace TodoListApp.Data.Migrations
                     b.ToTable("Comments");
                 });
 
+            modelBuilder.Entity("TagsTodoTask", b =>
+                {
+                    b.Property<int>("TagsId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TodoTasksId")
+                        .HasColumnType("int");
+
+                    b.HasKey("TagsId", "TodoTasksId");
+
+                    b.HasIndex("TodoTasksId");
+
+                    b.ToTable("TagsTodoTask");
+                });
+
+            modelBuilder.Entity("TodoListApp.Domain.Entities.Tags", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Tags");
+                });
+
+            modelBuilder.Entity("TodoListApp.Domain.Entities.TaskTag", b =>
+                {
+                    b.Property<int>("TodoTaskId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TagId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TagsId")
+                        .HasColumnType("int");
+
+                    b.HasKey("TodoTaskId", "TagId");
+
+                    b.HasIndex("TagId");
+
+                    b.HasIndex("TagsId");
+
+                    b.ToTable("TaskTags");
+                });
+
             modelBuilder.Entity("TodoListApp.Domain.Entities.TodoList", b =>
                 {
                     b.Property<int>("Id")
@@ -143,6 +195,44 @@ namespace TodoListApp.Data.Migrations
                     b.Navigation("TodoTask");
                 });
 
+            modelBuilder.Entity("TagsTodoTask", b =>
+                {
+                    b.HasOne("TodoListApp.Domain.Entities.Tags", null)
+                        .WithMany()
+                        .HasForeignKey("TagsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TodoListApp.Domain.Entities.TodoTask", null)
+                        .WithMany()
+                        .HasForeignKey("TodoTasksId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TodoListApp.Domain.Entities.TaskTag", b =>
+                {
+                    b.HasOne("TodoListApp.Domain.Entities.Tags", "Tag")
+                        .WithMany()
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TodoListApp.Domain.Entities.Tags", null)
+                        .WithMany("TasksLink")
+                        .HasForeignKey("TagsId");
+
+                    b.HasOne("TodoListApp.Domain.Entities.TodoTask", "TodoTask")
+                        .WithMany("TagsLink")
+                        .HasForeignKey("TodoTaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tag");
+
+                    b.Navigation("TodoTask");
+                });
+
             modelBuilder.Entity("TodoListApp.Domain.Entities.TodoTask", b =>
                 {
                     b.HasOne("TodoListApp.Domain.Entities.User", "AssignedUser")
@@ -161,6 +251,11 @@ namespace TodoListApp.Data.Migrations
                     b.Navigation("TodoList");
                 });
 
+            modelBuilder.Entity("TodoListApp.Domain.Entities.Tags", b =>
+                {
+                    b.Navigation("TasksLink");
+                });
+
             modelBuilder.Entity("TodoListApp.Domain.Entities.TodoList", b =>
                 {
                     b.Navigation("Tasks");
@@ -169,6 +264,8 @@ namespace TodoListApp.Data.Migrations
             modelBuilder.Entity("TodoListApp.Domain.Entities.TodoTask", b =>
                 {
                     b.Navigation("Comments");
+
+                    b.Navigation("TagsLink");
                 });
 
             modelBuilder.Entity("TodoListApp.Domain.Entities.User", b =>

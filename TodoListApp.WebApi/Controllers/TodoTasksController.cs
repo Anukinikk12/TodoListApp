@@ -24,13 +24,20 @@ namespace TodoListApp.WebApi.Controllers
             var taskDtos = tasks.Select(task => new TodoTaskDto
             {
                 Id = task.Id,
-                Description = task.Description,
+                Description = task.Description!,
                 IsCompleted = task.IsCompleted,
                 TodoListId = task.TodoListId,
                 AssignedUserId = task.AssignedUserId,
                 StartDate = task.StartDate,
                 EndDate = task.EndDate,
-                IsOverdue = !task.IsCompleted && task.EndDate.HasValue && task.EndDate.Value < DateTime.Now
+                IsOverdue = !task.IsCompleted && task.EndDate.HasValue && task.EndDate.Value < DateTime.Now,
+                Tags = task.Tags?
+                    .Select(tag => new TagsDto
+                    {
+                        Id = tag.Id,
+                        Name = tag.Name
+                    })
+                    .ToList() ?? []
             });
 
             return taskDtos;
@@ -46,7 +53,7 @@ namespace TodoListApp.WebApi.Controllers
             var taskDto = new TodoTaskDto
             {
                 Id = task.Id,
-                Description = task.Description,
+                Description = task.Description!,
                 IsCompleted = task.IsCompleted,
                 TodoListId = task.TodoListId,
                 AssignedUserId = task.AssignedUserId,
@@ -58,7 +65,14 @@ namespace TodoListApp.WebApi.Controllers
                     Content = c.Content,
                     CreatedAt = c.CreatedAt,
                     TodoTaskId = c.TodoTaskId
-                }).ToList()
+                }).ToList(),
+                Tags = task.Tags?
+                    .Select(tag => new TagsDto
+                    {
+                        Id = tag.Id,
+                        Name = tag.Name
+                    })
+                    .ToList() ?? []
             };
             return Ok(taskDto);
         }
@@ -71,7 +85,7 @@ namespace TodoListApp.WebApi.Controllers
             return tasks.Select(task => new TodoTaskDto
             {
                 Id = task.Id,
-                Description = task.Description,
+                Description = task.Description!,
                 IsCompleted = task.IsCompleted,
                 TodoListId = task.TodoListId,
                 AssignedUserId = task.AssignedUserId,
@@ -89,7 +103,7 @@ namespace TodoListApp.WebApi.Controllers
             var taskDtos = tasks.Select(task => new TodoTaskDto
             {
                 Id = task.Id,
-                Description = task.Description,
+                Description = task.Description!,
                 IsCompleted = task.IsCompleted,
                 TodoListId = task.TodoListId,
                 AssignedUserId = task.AssignedUserId,
@@ -118,18 +132,19 @@ namespace TodoListApp.WebApi.Controllers
                 EndDate = taskDto.EndDate
             };
 
-            var created = await _todoTaskService.CreateAsync(todoTask);
+            var created = await _todoTaskService.CreateAsync(todoTask, taskDto.Tags);
 
             var createdDto = new TodoTaskDto
             {
                 Id = created.Id,
-                Description = created.Description,
+                Description = created.Description!,
                 IsCompleted = created.IsCompleted,
                 TodoListId = created.TodoListId,
                 AssignedUserId = created.AssignedUserId,
                 StartDate = created.StartDate,
                 EndDate = created.EndDate,
-                IsOverdue = !created.IsCompleted && created.EndDate.HasValue && created.EndDate.Value < DateTime.Now
+                IsOverdue = !created.IsCompleted && created.EndDate.HasValue && created.EndDate.Value < DateTime.Now,
+                Tags = created.Tags.Select(t => new TagsDto { Id = t.Id, Name = t.Name }).ToList()
             };
 
             return CreatedAtAction(nameof(Get), new { id = created.Id }, createdDto);
@@ -167,6 +182,47 @@ namespace TodoListApp.WebApi.Controllers
                 return NotFound();
 
             return NoContent();
+        }
+
+        [HttpPost("{taskId}/tags/{tagId}")]
+        public async Task<IActionResult> AddTagToTask(int taskId, int tagId)
+        {
+            try
+            {
+                await _todoTaskService.AddTagToTaskAsync(taskId, tagId);
+                return NoContent();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+        }
+        [HttpDelete("{taskId}/tags/{tagId}")]
+        public async Task<IActionResult> RemoveTagFromTask(int taskId, int tagId)
+        {
+            try
+            {
+                await _todoTaskService.RemoveTagFromTaskAsync(taskId, tagId);
+                return NoContent();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+        }
+
+        [HttpPut("{taskId}/tags")]
+        public async Task<IActionResult> UpdateTags(int taskId, [FromBody] List<int> tagIds)
+        {
+            try
+            {
+                await _todoTaskService.UpdateTagsAsync(taskId, tagIds);
+                return NoContent();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
     }
 }

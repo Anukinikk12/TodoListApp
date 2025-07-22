@@ -1,19 +1,69 @@
 @model TodoListApp.SharedLib.DTOs.TodoTaskDto
 
+@{
+    var availableTags = ViewBag.AvailableTags as List<TodoListApp.SharedLib.DTOs.TagsDto> ?? new List<TodoListApp.SharedLib.DTOs.TagsDto>();
+}
+
 <h2>Edit Task</h2>
-<form asp-action="Edit">
+
+<form asp-action="Edit" method="post">
     <input type="hidden" asp-for="Id" />
+
     <div>
         <label asp-for="Description"></label>
         <input asp-for="Description" />
     </div>
+
     <div>
         <label asp-for="IsCompleted"></label>
         <input asp-for="IsCompleted" type="checkbox" />
     </div>
+
     <div>
         <label asp-for="TodoListId"></label>
         <input asp-for="TodoListId" />
     </div>
+
+    <div>
+        <label>Tags:</label>
+        <div>
+            @if (Model.Tags != null && Model.Tags.Any())
+            {
+                <ul>
+                    @foreach (var tag in Model.Tags)
+                    {
+                        <li>
+                            @tag.Name
+                            <form asp-action="RemoveTag" method="post" class="d-inline">
+                                <input type="hidden" name="taskId" value="@Model.Id" />
+                                <input type="hidden" name="tagId" value="@tag.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p>No tags assigned to this task.</p>
+            }
+        </div>
+
+        <form asp-action="AddTag" method="post" class="form-inline mt-2">
+            <input type="hidden" name="taskId" value="@Model.Id" />
+            <select name="tagId" class="form-control">
+                <option value="">Select a tag</option>
+                @foreach (var tag in availableTags)
+                {
+                    <option value="@tag.Id">@tag.Name</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-primary">Add Tag</button>
+        </form>
+    </div>
+
+    <br />
+
     <button type="submit">Save</button>
 </form>
+    

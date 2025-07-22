@@ -8,10 +8,12 @@ namespace TodoListApp.Services
     public class TodoTaskService : ITodoTaskService
     {
         private readonly ITodoTaskRepository _repository;
+        private readonly ITagService _tagService;
 
-        public TodoTaskService(ITodoTaskRepository repository)
+        public TodoTaskService(ITodoTaskRepository repository, ITagService tagService)
         {
             _repository = repository;
+            _tagService = tagService;
         }
 
         public async Task<IEnumerable<TodoTask>> GetAllAsync()
@@ -29,9 +31,9 @@ namespace TodoListApp.Services
             return await _repository.GetByIdAsync(id);
         }
 
-        public async Task<TodoTask> CreateAsync(TodoTask task)
+        public async Task<TodoTask> CreateAsync(TodoTask task, List<TagsDto> tags)
         {
-            await _repository.AddAsync(task);
+            _ = await _repository.AddAsync(task, tags);
             return task;
         }
 
@@ -59,5 +61,35 @@ namespace TodoListApp.Services
 
         public async Task<IEnumerable<TodoTask>> GetTasksByUserIdAsync(int userId) =>
         await _repository.GetTasksByUserIdAsync(userId);
+
+        public async Task AddTagToTaskAsync(int taskId, int tagId)
+        {
+            var tag = await _tagService.GetByIdAsync(tagId);
+            if (tag == null)
+                throw new KeyNotFoundException($"Tag with Id {tagId} not found.");
+
+            await _repository.AddTagToTaskAsync(taskId, tagId);
+        }
+
+        public async Task RemoveTagFromTaskAsync(int taskId, int tagId)
+        {
+            var tag = await _tagService.GetByIdAsync(tagId);
+            if (tag == null)
+                throw new KeyNotFoundException($"Tag with Id {tagId} not found.");
+
+            await _repository.RemoveTagFromTaskAsync(taskId, tagId);
+        }
+
+        public async Task UpdateTagsAsync(int taskId, IEnumerable<int> tagIds)
+        {
+            foreach (var tagId in tagIds)
+            {
+                var tag = await _tagService.GetByIdAsync(tagId);
+                if (tag == null)
+                    throw new KeyNotFoundException($"Tag with Id {tagId} not found.");
+            }
+
+            await _repository.UpdateTagsAsync(taskId, tagIds);
+        }
     }
 }

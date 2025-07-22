@@ -25,6 +25,13 @@ builder.Services.AddHttpClient<IUserWebApiService, UserWebApiService>(client =>
 {
     client.BaseAddress = new Uri("http://localhost:5074");
 });
+
+builder.Services.AddHttpClient<ITagWebApiService, TagWebApiService>(client =>
+{
+    client.BaseAddress = new Uri("http://localhost:5074");
+});
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

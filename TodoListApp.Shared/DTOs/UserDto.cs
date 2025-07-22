@@ -7,13 +7,13 @@ public class UserDto
 
     [Required]
     [StringLength(20)]
-    public string Username { get; set; }
+    public string? Username { get; set; }
 
     [Required]
     [EmailAddress]
-    public string Email { get; set; }
+    public string? Email { get; set; }
 
     [Required]
     [MinLength(6)]
-    public string Password { get; set; }
+    public string? Password { get; set; }
 }

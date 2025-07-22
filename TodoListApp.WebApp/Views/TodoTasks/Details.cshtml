@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Task Details";
+    var availableTags = ViewBag.AvailableTags as List<TodoListApp.SharedLib.DTOs.TagsDto> ?? new List<TodoListApp.SharedLib.DTOs.TagsDto>();
 }
 
 <h2 class="mb-4">Task Details</h2>
@@ -21,7 +22,48 @@
         <h5 class="text-muted">Todo List ID</h5>
         <p class="fs-5">@Model.TodoListId</p>
     </div>
+
+    <div class="mt-4">
+        <h5 class="text-muted">Tags</h5>
+
+        @if (Model.Tags != null && Model.Tags.Any())
+        {
+            <ul class="list-group mb-3">
+                @foreach (var tag in Model.Tags)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @tag.Name
+                        <form asp-action="RemoveTag" method="post" class="mb-0 ms-2">
+                            <input type="hidden" name="taskId" value="@Model.Id" />
+                            <input type="hidden" name="tagId" value="@tag.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="text-muted">No tags assigned.</p>
+        }
+
+        <form asp-action="AddTag" method="post" class="d-flex align-items-center">
+            <input type="hidden" name="taskId" value="@Model.Id" />
+            <select name="tagId" class="form-select me-2" style="max-width: 300px;">
+                <option disabled selected>Select a tag</option>
+                @foreach (var tag in availableTags)
+                {
+                    if (Model.Tags.All(t => t.Id != tag.Id)) // show only tags not assigned
+                    {
+                        <option value="@tag.Id">@tag.Name</option>
+                    }
+                }
+            </select>
+            <button type="submit" class="btn btn-primary">Add Tag</button>
+        </form>
+    </div>
 </div>
+
 @if (Model.Comments != null && Model.Comments.Any())
 {
     <div class="mt-4">
@@ -47,5 +89,4 @@ else
 
 <a asp-controller="Comments" asp-action="Create" asp-route-taskId="@Model.Id" class="btn btn-outline-primary mt-3">Add Comment</a>
 
-
-<a asp-action="Index" class="btn btn-outline-primary">Back to Task List</a>
+<a asp-action="Index" class="btn btn-outline-primary mt-3">Back to Task List</a>
