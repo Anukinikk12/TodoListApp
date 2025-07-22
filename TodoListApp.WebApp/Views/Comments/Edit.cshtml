@@ -6,7 +6,6 @@
     <input type="hidden" asp-for="Id" />
     <input type="hidden" asp-for="TodoTaskId" />
     <div class="mb-3">
-        @* NOSONAR: Suppress SonarLint false positive about label association *@
         <label asp-for="Content" class="form-label">Comment</label>
         <textarea asp-for="Content" class="form-control"></textarea>
         <span asp-validation-for="Content" class="text-danger"></span>
