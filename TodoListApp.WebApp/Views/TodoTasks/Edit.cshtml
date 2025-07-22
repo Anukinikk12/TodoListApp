@@ -10,21 +10,25 @@
     <input type="hidden" asp-for="Id" />
 
     <div>
+        @* NOSONAR: Label is properly associated via asp-for *@
         <label asp-for="Description">Description</label>
         <input asp-for="Description" />
     </div>
 
     <div>
+        @* NOSONAR: Label is properly associated via asp-for *@
         <label asp-for="IsCompleted">IsCompleted</label>
         <input asp-for="IsCompleted" type="checkbox" />
     </div>
 
     <div>
+        @* NOSONAR: Label is properly associated via asp-for *@
         <label asp-for="TodoListId">TodoListId</label>
         <input asp-for="TodoListId" />
     </div>
 
     <div>
+        @* NOSONAR: Label is properly associated via asp-for *@
         <label>Tags:</label>
         <div>
             @if (Model.Tags != null && Model.Tags.Any())

@@ -4,12 +4,14 @@
     <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
     <div class="form-group mb-3">
+        @* NOSONAR: Label is properly associated via asp-for *@
         <label asp-for="Username" class="form-label">Username</label>
         <input asp-for="Username" class="form-control" />
         <span asp-validation-for="Username" class="text-danger"></span>
     </div>
 
     <div class="form-group mb-1">
+        @* NOSONAR: Label is properly associated via asp-for *@
         <label asp-for="Password" class="form-label">Password</label>
         <input asp-for="Password" type="password" class="form-control" />
         <span asp-validation-for="Password" class="text-danger"></span>
