@@ -10,10 +10,14 @@
     <input type="hidden" asp-for="TodoTaskId" />
 
     <div class="mb-3">
-        <label asp-for="Content" class="form-label">Comment</label>
+        <label asp-for="Content" class="form-label"></label>
         <textarea asp-for="Content" class="form-control"></textarea>
         <span asp-validation-for="Content" class="text-danger"></span>
     </div>
 
     <button type="submit" class="btn btn-primary">Submit</button>
 </form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
